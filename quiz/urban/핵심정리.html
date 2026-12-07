@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>현대도시 핵심 정리</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: 시험 직전 암기 노트
+   IDEA 형광펜 칠한 단권화 노트 + 빨간 셀로판지로 키워드 가리기
+   PICTURE 상단의 출제 빈도 지도(주제별 별점 막대), 아래는 주제별 노트
+   COLOUR 흰 종이, 진한 잉크, 형광 노랑, 셀로판 빨강
+   TYPE Gothic A1 800 + Gothic A1
+   LAYOUT 위: 제목 + 가리기 버튼 / 빈도 지도, 아래 2열 노트(폰 1열) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#17181c,#ecedf2);--sub:light-dark(#5d6170,#a3a7b6);--line:light-dark(#e4e5ea,#2c2e36);--card:light-dark(#fafafa,#1d1f25);--hl:light-dark(#fff27a,#6b5f00);--red:light-dark(#d9302b,#ff6058);--redsoft:light-dark(#fde6e5,#3a1d1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:800}
+.lead{color:var(--sub);margin:8px 0 0;max-width:60ch}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px "Gothic A1",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.map{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.map h2{font-size:15px;margin:0 0 10px;color:var(--sub);font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;text-decoration:none;color:inherit}
+.row:hover .nm{text-decoration:underline}
+.nm{font-weight:600;font-size:15px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:7px}
+.st{font-size:13px;color:var(--sub);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}}
+.note{border:1px solid var(--line);border-radius:14px;padding:18px 20px;scroll-margin-top:16px}
+.note.wide{grid-column:1/-1}
+.note h3{font-size:20px;margin:0 0 4px;letter-spacing:-.01em;font-weight:800}
+.note .why{font-size:13px;color:var(--red);font-weight:600;margin:0 0 10px}
+.note ul{margin:0;padding-left:1.1em}
+.note li{margin:5px 0}
+mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 1px}
+k{font-weight:800;color:var(--red);border-radius:4px;padding:0 2px;transition:background .15s,color .15s}
+.hide k{background:var(--red);color:transparent;cursor:pointer;user-select:none}
+.hide k.open{background:var(--redsoft);color:var(--red)}
+.trap{background:var(--redsoft);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.trap b{color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sub);font-weight:600}
+.ten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:0;padding:0;list-style:none;counter-reset:n}
+.ten li{counter-increment:n;margin:3px 0}
+.ten li::before{content:counter(n) ". ";color:var(--sub);font-size:14px}
+@media(max-width:480px){.ten{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:6px 4px}}
+.foot{color:var(--sub);font-size:14px}
+</style>
+
+<div class="band"><div class="in">
+  <div class="top">
+    <div>
+      <h1>현대도시 핵심 정리</h1>
+      <p class="lead">기출 후기에 나온 주제만 남겼어요. 시험 전에 이것만 보면 돼요. 가리기를 켜면 빨간 키워드가 가려지고, 누르면 하나씩 보여요.</p>
+    </div>
+    <div class="ctrl">
+      <button id="hideBtn" aria-pressed="false">빨간 키워드 가리기</button>
+      <button id="openAll">모두 보기</button>
+    </div>
+  </div>
+
+  <div class="map">
+    <h2>출제 빈도 (기출 후기 기준)</h2>
+    <div id="map"></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="in" id="notes">
+<div class="grid">
+
+<section class="note" id="smart">
+  <h3>스마트 시티</h3>
+  <p class="why">가장 많이 나옴 · 정의와 U-City 비교가 핵심</p>
+  <ul>
+    <li><mark>정의</mark>: <k>하드</k> 인프라(=스스로 인지·발전하는 <k>IT</k> 인프라)와 <k>소프트</k> 인프라(교육·안전·복지 등 서비스)가 조화된 신개념 도시</li>
+    <li>기능: 도시기능의 <k>효율성</k> 제고 + 도시문제 <k>해결</k></li>
+    <li>패러다임: 공급자 → <k>시민</k> 중심, Infra → <k>서비스</k> 중심, 문제 해결 1:1 → 1:多, 물리 공간 → <k>사이버</k> 공간</li>
+    <li>6대 축: 스마트 경제·이동·<k>환경</k>(자연자원 관리·모니터링)·인력·생활·<k>거버넌스</k>(시민이 <k>의사결정</k>에 참여)</li>
+    <li>성공 전략: 기술을 장벽이 아닌 <k>기회</k>로, what이 아닌 <k>어떻게</k>(how)의 문제</li>
+    <li>총괄: <k>국토교통부</k></li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th></th><th>U-City</th><th>스마트시티</th></tr>
+    <tr><td>수행 주체</td><td><k>중소기업</k></td><td><k>대기업</k></td></tr>
+    <tr><td>ICT 초점</td><td>How (운영 관리)</td><td><k>Why</k> (타깃 분석)</td></tr>
+  </table></div>
+  <div class="trap"><b>함정</b> 자연자원 관리는 거버넌스가 아니라 <b>환경</b>. U-City·스마트시티 주체를 반대로 낸 보기 주의.</div>
+</section>
+
+<section class="note" id="creative">
+  <h3>창조도시 학자</h3>
+  <p class="why">학자–주장 연결, 틀린 것 고르기로 출제</p>
+  <div class="scroll"><table>
+    <tr><th>학자</th><th>핵심 주장</th></tr>
+    <tr><td><b>Florida</b></td><td><k>3T</k>: Technology·Talent·<k>Tolerance</k> / <k>창조계급</k>, 규범에 <k>저항</k>, 다양성·개방성 / 재무소비 → <k>경험</k>소비</td></tr>
+    <tr><td><b>Landry</b></td><td>도시 창의성 = <k>문화</k>라는 자원 활용 → 정체성 / 문화유산 = 과거 도시 <k>창의성</k>의 산물 / 창의적인 사람과 그 조직·집단화</td></tr>
+    <tr><td><b>사사키 마사유키</b></td><td><k>내발적</k> 창조도시론, 장인정신 <k>소기업</k>군</td></tr>
+    <tr><td><b>Jane Jacobs</b></td><td>『The Economy of Cities』(1969), 창조적 도시경제</td></tr>
+    <tr><td><b>Peter Hall</b></td><td>기존 질서가 창조적 집단에 끊임없이 <k>위협</k>받는 도시</td></tr>
+    <tr><td><b>Hawkins</b></td><td>아이디어를 경제자본·<k>상품</k>으로 바꾸는 사람</td></tr>
+  </table></div>
+  <div class="trap"><b>함정</b> 3T는 Landry·Hawkins가 아니라 <b>Florida</b>. 창조계급은 규범에 순응(×) 저항(○).</div>
+</section>
+
+<section class="note" id="mile">
+  <h3>퍼스트 · 라스트 마일과 TOD</h3>
+  <p class="why">용어 정의 단답으로 출제</p>
+  <ul>
+    <li>출발지 → 정류장·역: <k>퍼스트 마일</k></li>
+    <li>대중교통 하차 → 최종 목적지: <k>라스트 마일</k></li>
+    <li>연결 수단: 킥보드·공유자전거 등 <k>퍼스널 모빌리티</k>(PM)</li>
+    <li>TOD: 대중교통 거점 중심 <k>고밀</k> 복합개발. 원칙 = 보행 가능한 개발(반경 <k>400~800</k>m), 복합 토지이용, <k>연결성</k> 강화</li>
+    <li>혼잡정책 진화: 1세대 <k>규제</k>(남산터널 혼잡통행료) → 2세대 공간 결합(청계천 도로 다이어트) → 3세대 <k>스마트</k></li>
+  </ul>
+</section>
+
+<section class="note" id="house">
+  <h3>최저주거기준</h3>
+  <p class="why">구성요소 고르기 · 집값은 없음</p>
+  <ul>
+    <li>목적: 인간다운 삶을 위한 <k>최소한의</k> 물리적 조건</li>
+    <li>구성: 면적·용도별 방수 + <k>시설</k> 기준 + <k>환경</k> 기준</li>
+    <li>시설: 전용 입식 부엌, <k>수세식</k> 화장실·목욕시설</li>
+    <li>환경: 안전성, 방음, <k>채광</k>, 환기, 난방</li>
+  </ul>
+  <div class="scroll"><table>
+    <tr><th>가구원</th><th>1인</th><th>2인</th><th>3인</th><th>4인</th></tr>
+    <tr><td>면적</td><td><k>12</k>㎡</td><td><k>20</k>㎡</td><td>29㎡ (2DK)</td><td>37㎡ (<k>3</k>DK)</td></tr>
+  </table></div>
+  <div class="trap"><b>함정</b> 집값·임대료·소득 기준은 최저주거기준에 <b>없음</b>.</div>
+</section>
+
+<section class="note wide" id="newurban">
+  <h3>뉴 어버니즘 10대 원칙 vs 어반빌리지</h3>
+  <p class="why">'원칙이 아닌 것' 고르기로 출제</p>
+  <ol class="ten">
+    <li><k>보행편리성</k> (Walkability)</li>
+    <li>연계 (Connectivity)</li>
+    <li>혼합 토지이용 (Mixed use)</li>
+    <li><k>혼용된 주거형태</k> (Mixed Housing)</li>
+    <li>질 높은 건축·도시디자인</li>
+    <li>전통적 마을 구조</li>
+    <li>밀도 <k>높은</k> 토지이용 (Increased Density)</li>
+    <li>스마트 <k>교통체제</k></li>
+    <li>지속가능성</li>
+    <li>삶의 질 향상</li>
+  </ol>
+  <div class="trap"><b>함정</b> Hierarchy·Materials·Enclosure 같은 원칙은 뉴 어버니즘이 아니라 <b>어반빌리지</b>(찰스 왕세자, 직주근접·자립자족형). 저밀도 단일용도는 원칙이 아님. 뉴 어버니즘은 Urban <b>Sprawl</b>을 해결하려는 운동.</div>
+</section>
+
+<section class="note" id="aging">
+  <h3>고령 · 초고령사회</h3>
+  <p class="why">비율 숫자와 진입 연도</p>
+  <div class="scroll"><table>
+    <tr><th>65세 이상 비율</th><th>구분</th><th>한국 진입</th></tr>
+    <tr><td>7% 이상</td><td><k>고령화</k>사회</td><td>2000년</td></tr>
+    <tr><td><k>14</k>% 이상</td><td><k>고령</k>사회</td><td><k>2018</k>년</td></tr>
+    <tr><td><k>20</k>% 이상</td><td><k>초고령</k>사회</td><td><k>2025</k>년</td></tr>
+  </table></div>
+  <ul>
+    <li>합계출산율 2023년 <k>0.72</k>명, 사망 > 출생 = <k>데드크로스</k></li>
+  </ul>
+</section>
+
+<section class="note" id="land">
+  <h3>토지이용 학자–이론</h3>
+  <p class="why">학자와 이론 연결이 틀린 것 고르기</p>
+  <div class="scroll"><table>
+    <tr><th>이론</th><th>학자</th></tr>
+    <tr><td>동심원 지대이론</td><td><k>버제스</k></td></tr>
+    <tr><td>선형(부채꼴) 이론</td><td><k>호이트</k></td></tr>
+    <tr><td>다핵심 이론</td><td>해리스 · <k>울만</k></td></tr>
+    <tr><td>유럽 도시 3지대 모델</td><td><k>디킨슨</k></td></tr>
+    <tr><td>Edge City</td><td>조엘 <k>게로우</k></td></tr>
+  </table></div>
+  <ul><li>동심원: 1 <k>중심업무지구</k> → 2 <k>점이</k>지대 → 3 노동자 → 4 중상류 → 5 통근자</li></ul>
+</section>
+
+<section class="note wide" id="regen">
+  <h3>도시재생 기본</h3>
+  <p class="why">정의와 유형 구분</p>
+  <ul>
+    <li>정의: 물리적 정비를 넘어 주거·고용·복지·환경 등 사회경제적 발전을 도모하는 종합 개념</li>
+    <li>2013년 '도시재생 <k>활성화</k> 및 <k>지원</k>에 관한 특별법'</li>
+    <li><k>경제기반형</k>: 산업단지·역세권·항만 등 거점 시설 / <k>근린재생형</k>: 주거지·전통시장·골목길 등 생활권</li>
+    <li>재개발·재건축은 <k>소유자</k> 중심, 도시재생은 <k>거주자</k> 중심 공동체가 주체</li>
+  </ul>
+</section>
+
+</div>
+<p class="foot">강의자료 9~14강(8강 제외)과 기출 후기를 바탕으로 정리했어요.</p>
+</div></div>
+
+<script>
+{
+const TOPICS=[["smart","스마트 시티",5],["creative","창조도시 학자",5],["mile","퍼스트·라스트 마일",4],["newurban","뉴 어버니즘 원칙",4],["house","최저주거기준",4],["aging","고령·초고령사회",4],["land","토지이용 학자",3],["regen","도시재생 기본",2]];
+const LABEL=["","가끔","가끔","자주","매우 자주","최다 출제"];
+document.getElementById("map").innerHTML=TOPICS.map(([id,n,s])=>`<a class="row" href="#${id}"><span class="nm">${n}</span><span class="bar"><i style="width:${s*20}%"></i></span><span class="st">${LABEL[s]}</span></a>`).join("");
+const notes=document.getElementById("notes"),btn=document.getElementById("hideBtn");
+const KEY="urbanSummaryHide";
+function setHide(on){notes.classList.toggle("hide",on);btn.setAttribute("aria-pressed",on);btn.textContent=on?"가리기 끄기":"빨간 키워드 가리기";notes.querySelectorAll("k.open").forEach(k=>k.classList.remove("open"));try{localStorage.setItem(KEY,on?"1":"0")}catch(e){}}
+btn.addEventListener("click",()=>setHide(!notes.classList.contains("hide")));
+document.getElementById("openAll").addEventListener("click",()=>{if(notes.classList.contains("hide"))notes.querySelectorAll("k").forEach(k=>k.classList.add("open"))});
+notes.addEventListener("click",e=>{const k=e.target.closest("k");if(k&&notes.classList.contains("hide"))k.classList.toggle("open")});
+let saved=false;try{saved=localStorage.getItem(KEY)==="1"}catch(e){}
+setHide(saved);
+}
+</script>
+
+</body>
+</html>
