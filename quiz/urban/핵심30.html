@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>현대도시 핵심 빈칸 30제</title>
+<style>
+/* VOICE everyday study
+   IDEA a printed exam paper: Part I 4지선다, Part II 단답, marked in red pen
+   PICTURE the paper itself with a sticky score strip
+   COLOUR white paper, deep ink, red marking pen, green for correct
+   TYPE system Korean sans, bold numbers
+   LAYOUT title + score strip, then one column of questions; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14151a);--ink:light-dark(#16181f,#eceef4);--sub:light-dark(#5d6375,#a0a6b8);--line:light-dark(#e3e6ee,#2e313c);--red:light-dark(#d93a32,#ff6a5f);--redsoft:light-dark(#fdecea,#3a2220);--ok:light-dark(#18864b,#4cd08a);--oksoft:light-dark(#e4f5ea,#16301f);--chip:light-dark(#f1f3f7,#262933)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding-block:24px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 16px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.score{font-weight:800;font-size:20px;white-space:nowrap;margin-right:auto}
+.score small{font-size:14px;color:var(--sub);font-weight:500}
+.track{flex-basis:100%;height:6px;background:var(--chip);border-radius:99px;overflow:hidden;order:9}
+.track i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+button{font:inherit;font-weight:700;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+.primary{background:var(--red);color:#fff}
+.ghost{background:var(--chip);color:var(--ink)}
+.ghost.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+h2{font-size:18px;margin:28px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+h2 small{font-size:14px;color:var(--sub);font-weight:500}
+.q{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px 8px;padding:16px 0;border-bottom:1px solid var(--line)}
+.n{font-weight:800;font-size:18px;color:var(--sub);font-variant-numeric:tabular-nums}
+.t{word-break:keep-all;font-size:17px;font-weight:600}
+.t u{text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
+.opts{grid-column:2;display:grid;gap:6px}
+.opt{display:flex;gap:8px;align-items:flex-start;text-align:left;font-weight:500;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:keep-all}
+.opt b{color:var(--sub);flex:none}
+.opt.sel{border-color:var(--ink);background:var(--chip)}
+.opt.sel b{color:var(--ink)}
+.done .opt{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--oksoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.ans{grid-column:2;display:flex;flex-wrap:wrap;gap:8px}
+.ans label{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--sub)}
+.ans input{font:inherit;font-size:16px;font-weight:700;width:11em;max-width:100%;padding:6px 10px;border:none;border-bottom:2px solid var(--red);background:var(--redsoft);color:var(--ink);border-radius:6px 6px 0 0}
+.ans input.right{border-color:var(--ok);background:var(--oksoft)}
+.fb{grid-column:2;font-size:14px;color:var(--sub)}
+.fb b{color:var(--ink)}
+.mark{font-weight:800;margin-right:8px}
+.ok .mark{color:var(--ok)}
+.no .mark{color:var(--red)}
+.hideok .q.ok{display:none}
+.foot{margin-top:24px;color:var(--sub);font-size:14px}
+@media(max-width:480px){.bar button{padding:8px 10px;font-size:14px}.score{flex-basis:100%}}
+</style>
+<div class="wrap">
+  <h1>현대도시문제 핵심 빈칸 30제</h1>
+  <p class="lead">빈칸 100제 중 <b>시험에 꼭 나올 핵심 30문제</b>만 골랐어요. 후기에 나온 스마트 시티, 3T·Landry·Florida, 퍼스트/라스트 마일, 최저주거기준, 뉴어버니즘 원칙, 학자–이론 연결, 고령·초고령사회 위주예요. ①② 두 칸짜리는 둘 다 맞아야 정답이고, 띄어쓰기·영문 표기는 달라도 정답으로 칩니다.</p>
+  <div class="bar">
+    <div class="score" id="score"></div>
+    <button class="primary" id="check">채점하기</button>
+    <button class="ghost" id="onlyWrong" hidden>틀린 것만</button>
+    <button class="ghost" id="reset">다시 풀기</button>
+    <div class="track"><i id="fill"></i></div>
+  </div>
+  <div id="paper"></div>
+  <p class="foot">9~14강 강의자료와 26년 1학기 수강생 후기를 바탕으로 만든 예상 문제예요. 퍼스트 마일은 PPT에 없고 후기에만 나온 내용이라 헷갈리면 교수님께 확인하세요.</p>
+</div>
+<script>
+{
+// 객관식: [문제, [정답, 오답, 오답, 오답], 해설]  (보기 순서는 문항마다 고정된 순서로 섞음)
+const MC = [];
+// 빈칸: [단원, 문제(빈칸은 ①② 표시), [[정답들], ...], 해설]
+const SA = [
+  ["9. 스마트 시티","하드 인프라와 ( ① ) 인프라가 조화를 이루어 모든 시민이 지능형 서비스를 이용할 수 있도록 설계된 신개념 도시를 ( ② )라 한다.",[["소프트","soft"],["스마트시티","smartcity"]],"(기출) 스마트 시티 정의"],
+  ["9. 스마트 시티","하드 인프라는 스스로 인지하고 발전하는 ( ① ) 인프라이다.",[["it"]],""],
+  ["9. 스마트 시티","스마트 거버넌스란 시민들 스스로 도시의 ( ① )에 참여하는 것이다.",[["의사결정"]],""],
+  ["9. 스마트 시티","스마트 도시의 핵심 축 중 자연자원의 관리와 모니터링을 하는 것은 스마트 ( ① )이다.",[["환경","environment"]],"틀리기 쉬움: 스마트 거버넌스가 아님"],
+  ["9. 스마트 시티","스마트 시티는 공급자 중심에서 ( ① ) 중심으로, Infra 중심에서 ( ② ) 중심으로 바뀐다.",[["시민","이용자"],["서비스","service"]],"문제 해결방식은 1:1 → 1:多"],
+  ["9. 스마트 시티","U-City는 주로 ( ① ) 위주, 스마트시티는 주로 ( ② ) 위주로 수행된다.",[["중소기업"],["대기업"]],"틀리기 쉬움: 반대로 내는 문제 주의"],
+  ["9. 스마트 시티","ICT 기술 활용특성에서 U시티는 How(운영 관리), 스마트시티는 ( ① )(타깃 분석)에 초점을 둔다.",[["why"]],""],
+  ["9. 스마트 시티","스마트 시티의 성공을 위해서는 기술을 장벽이 아닌 ( ① )로 인식해야 한다.",[["기회"]],"틀리기 쉬움: 장벽(×)"],
+  ["9-2. 창조도시","창조도시의 3T는 Technology, Talent, ( ① )이다.",[["tolerance","관용"]],"(기출) Richard Florida"],
+  ["9-2. 창조도시","창조계급의 역할에 주목한 학자는 ( ① ), 문화라는 자원을 활용한 도시의 창의성을 강조한 학자는 ( ② )이다.",[["florida","플로리다","리처드플로리다","richardflorida"],["landry","랜드리","찰스랜드리","charleslandry"]],"(기출) Landry, Florida 학자 내용"],
+  ["9-2. 창조도시","Florida에 따르면 창조계급은 전통적 규율과 집단적 규범에 ( ① )하고, 다양성과 개방성을 중시한다.",[["저항"]],"틀리기 쉬움: 순응(×)"],
+  ["9-2. 창조도시","내발적 창조도시론을 주장한 학자는 ( ① )이다.",[["사사키마사유키","마사유키","사사키"]],"틀리기 쉬움: Florida(×)"],
+  ["9-2. 창조도시","Hawkins는 독창적 아이디어를 경제자본이나 ( ① )으로 전화할 수 있는 재능을 가진 사람이 창조성의 근원이라 하였다.",[["상품"]],"틀리기 쉬움: 3T는 Hawkins가 아니라 Florida"],
+  ["10. 도시재생","쇠퇴지역의 물리적 정비를 넘어 주거, 고용, 복지, 환경 등 사회경제적 발전을 도모하는 종합적 개념을 ( ① )이라 한다.",[["도시재생"]],""],
+  ["10. 도시재생","2013년 ‘도시재생 ( ① ) 및 ( ② )에 관한 특별법’이 제정되었다.",[["활성화"],["지원"]],""],
+  ["10. 도시재생","경제기반형 도시재생은 산업단지, 역세권, 항만 등 ( ① ) 시설을 핵심 기능으로 한다.",[["거점"]],"틀리기 쉬움: 근린재생형(×)"],
+  ["11. 도시와 교통 혼잡","대중교통 이용을 위해 출발지에서 정류장·역까지 이동하는 구간을 ( ① ), 대중교통 이용 후 최종 목적지까지 이동하는 구간을 ( ② )이라 한다.",[["퍼스트마일","firstmile"],["라스트마일","lastmile"]],"(기출)"],
+  ["11. 도시와 교통 혼잡","TOD(대중교통중심개발)는 대중교통 거점을 중심으로 ( ① ) 복합 토지이용을 유도한다.",[["고밀","고밀도"]],""],
+  ["11. 도시와 교통 혼잡","TOD의 핵심 원칙은 보행 가능한 개발, 복합 토지 이용, ( ① ) 강화이다.",[["연결성","connectivity"]],""],
+  ["12. 도시주택정책","최저주거기준은 면적 및 용도별 방수, ( ① ) 기준, ( ② ) 기준으로 구성된다.",[["시설"],["환경"]],"(기출) 집값은 들어가지 않는다"],
+  ["12. 도시주택정책","최저주거기준의 목적은 모든 국민이 인간다운 삶을 영위할 수 있는 ( ① ) 물리적 조건이다.",[["최소한의","최소한"]],""],
+  ["12. 도시주택정책","최저주거기준에서 1인 가구는 ( ① )㎡, 2인 가구는 ( ② )㎡이다.",[["12"],["20"]],""],
+  ["12. 도시주택정책","최저주거기준에서 4인 가구(부부+자녀 2)는 ( ① )DK, 37㎡이다.",[["3","세","삼"]],"틀리기 쉬움: 2DK 29㎡는 3인 가구"],
+  ["13. 도시의 토지이용","동심원 지대이론을 제시한 학자는 ( ① ), 선형지대이론을 제시한 학자는 ( ② )이다.",[["버제스","burgess"],["호이트","hoyt"]],"(학자–이론 연결 기출)"],
+  ["13. 도시의 토지이용","다핵심이론은 해리스와 ( ① )이 제시하였다.",[["울만","ulman","ullman"]],""],
+  ["13. 도시의 토지이용","건물의 크기와 위치가 중요도와 관련된다는 Hierarchy 원칙은 뉴 어버니즘이 아니라 ( ① )의 10가지 원칙이다.",[["어반빌리지","urbanvillage"]],"틀리기 쉬움"],
+  ["13. 도시의 토지이용","뉴 어버니즘 원칙 중 Walkability는 ( ① ), Mixed Housing은 ( ② )이다.",[["보행편리성","보행성","보행의편리성"],["혼용된주거형태","주거형태혼합","혼합주거","혼합된주거형태"]],"(기출) 뉴어버니즘 10대 원칙"],
+  ["13. 도시의 토지이용","뉴 어버니즘은 밀도 ( ① ) 토지이용(Increased Density)을 원칙으로 한다.",[["높은"]],"틀리기 쉬움: 저밀도(×)"],
+  ["14. 도시의 미래","총인구 대비 65세 이상 비율이 14% 이상이면 ( ① )사회, 20% 이상이면 ( ② )사회이다.",[["고령"],["초고령"]],"(기출)"],
+  ["14. 도시의 미래","한국은 ( ① )년에 고령사회에 진입하였고, ( ② )년에 초고령사회에 진입하였다.",[["2018"],["2025"]],"틀리기 쉬움: 2025년은 초고령사회"]
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).toLowerCase().replace(/[\s·'"‘’“”.,()\-]/g, "");
+const NUM = ["①", "②", "③", "④"];
+const TOTAL = MC.length + SA.length;
+const KEY = "urbanCore30V1";
+
+// 문항마다 고정된 순서로 보기 섞기
+const orders = MC.map((q, i) => {
+  let s = (i + 7) * 2654435761 % 2147483647 || 1;
+  const o = [0, 1, 2, 3];
+  for (let k = 3; k > 0; k--) { s = s * 16807 % 2147483647; const j = s % (k + 1); [o[k], o[j]] = [o[j], o[k]]; }
+  return o;
+});
+
+let st = { mc: {}, sa: {}, graded: false };
+try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+let h = MC.length ? `<h2>Ⅰ. 객관식 <small>4지선다 · ${MC.length}문제</small></h2>` : "";
+MC.forEach((q, i) => {
+  h += `<div class="q" id="m${i}"><div class="n">${i + 1}</div><div class="t">${q[0]}</div><div class="opts">` +
+    orders[i].map((oi, k) => `<button class="opt" data-i="${i}" data-k="${k}"><b>${NUM[k]}</b><span>${esc(q[1][oi])}</span></button>`).join("") +
+    `</div><div class="fb" id="mf${i}"></div></div>`;
+});
+let lastCh = "";
+SA.forEach((q0, i) => {
+  const [ch, ...q] = q0;
+  if (ch !== lastCh) { h += `<h2>${esc(ch)} <small>${SA.filter(x => x[0] === ch).length}문제</small></h2>`; lastCh = ch; }
+  const n = MC.length + i + 1;
+  h += `<div class="q" id="s${i}"><div class="n">${n}</div><div class="t">${esc(q[0])}</div><div class="ans">` +
+    q[1].map((a, b) => `<label>${NUM[b]}<input id="s${i}_${b}" data-i="${i}" data-b="${b}" autocomplete="off" aria-label="${n}번 ${NUM[b]}"></label>`).join("") +
+    `</div><div class="fb" id="sf${i}"></div></div>`;
+});
+$("paper").innerHTML = h;
+
+const inputs = [...document.querySelectorAll(".ans input")];
+inputs.forEach((el, idx) => {
+  el.value = (st.sa[el.dataset.i] || [])[el.dataset.b] || "";
+  el.addEventListener("input", () => { (st.sa[el.dataset.i] ||= [])[el.dataset.b] = el.value; save(); count(); });
+  el.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); (inputs[idx + 1] || $("check")).focus(); } });
+});
+$("paper").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || st.graded) return;
+  st.mc[b.dataset.i] = +b.dataset.k; save(); paintMC(+b.dataset.i); count();
+});
+function paintMC(i) {
+  document.querySelectorAll(`#m${i} .opt`).forEach(b => b.classList.toggle("sel", st.mc[i] === +b.dataset.k));
+}
+MC.forEach((q, i) => paintMC(i));
+
+const mcOk = i => st.mc[i] !== undefined && orders[i][st.mc[i]] === 0;
+const blankOk = (i, b) => SA[i][2][b].some(a => norm(a) === norm(((st.sa[i] || [])[b]) || ""));
+const saOk = i => SA[i][2].every((a, b) => blankOk(i, b));
+
+function count() {
+  if (st.graded) return;
+  const n = Object.keys(st.mc).length + SA.filter((q, i) => (st.sa[i] || []).some(v => v && v.trim())).length;
+  $("score").innerHTML = `${n} / ${TOTAL} <small>문제 답함</small>`;
+  $("fill").style.width = (n / TOTAL * 100) + "%";
+}
+function grade() {
+  st.graded = true; save();
+  let c = 0;
+  MC.forEach((q, i) => {
+    const ok = mcOk(i); if (ok) c++;
+    const row = $("m" + i); row.className = "q done " + (ok ? "ok" : "no");
+    document.querySelectorAll(`#m${i} .opt`).forEach(b => {
+      const k = +b.dataset.k;
+      b.classList.toggle("right", orders[i][k] === 0);
+      b.classList.toggle("wrong", st.mc[i] === k && orders[i][k] !== 0);
+    });
+    $("mf" + i).innerHTML = `<span class="mark">${ok ? "정답" : st.mc[i] === undefined ? "미응답" : "오답"}</span>정답 <b>${NUM[orders[i].indexOf(0)]}</b>${q[2] ? " · " + esc(q[2].replace(/[①②③④]/g, c => NUM[orders[i].indexOf(NUM.indexOf(c))])) : ""}`;
+  });
+  SA.forEach((q0, i) => {
+    const q = q0.slice(1);
+    const ok = saOk(i); if (ok) c++;
+    $("s" + i).className = "q " + (ok ? "ok" : "no");
+    q[1].forEach((a, b) => $(`s${i}_${b}`).classList.toggle("right", blankOk(i, b)));
+    const ans = q[1].map((a, b) => (q[1].length > 1 ? NUM[b] + " " : "") + a[0]).join(", ");
+    $("sf" + i).innerHTML = `<span class="mark">${ok ? "정답" : "오답"}</span>정답 <b>${esc(ans)}</b>${q[2] ? " · " + esc(q[2]) : ""}`;
+  });
+  $("score").innerHTML = `${c} / ${TOTAL} <small>${Math.round(c / TOTAL * 100)}점</small>`;
+  $("fill").style.width = (c / TOTAL * 100) + "%";
+  $("onlyWrong").hidden = false;
+  $("check").textContent = "다시 채점";
+}
+$("check").onclick = () => { grade(); const w = document.querySelector(".q.no"); if (w) w.scrollIntoView({ behavior: "smooth", block: "center" }); };
+$("onlyWrong").onclick = () => { const on = $("paper").classList.toggle("hideok"); $("onlyWrong").classList.toggle("on", on); $("onlyWrong").textContent = on ? "전체 보기" : "틀린 것만"; };
+$("reset").onclick = () => {
+  const r = $("reset");
+  if (r.dataset.armed !== "1") { r.dataset.armed = "1"; r.textContent = "정말 지울까요?"; setTimeout(() => { r.dataset.armed = ""; r.textContent = "다시 풀기"; }, 2500); return; }
+  r.dataset.armed = ""; r.textContent = "다시 풀기";
+  st = { mc: {}, sa: {}, graded: false }; save();
+  document.querySelectorAll(".q").forEach(q => q.className = "q");
+  document.querySelectorAll(".opt").forEach(b => b.className = "opt");
+  document.querySelectorAll(".fb").forEach(f => f.innerHTML = "");
+  inputs.forEach(el => { el.value = ""; el.className = ""; });
+  $("paper").classList.remove("hideok"); $("onlyWrong").hidden = true; $("onlyWrong").classList.remove("on"); $("onlyWrong").textContent = "틀린 것만";
+  $("check").textContent = "채점하기";
+  count(); window.scrollTo(0, 0);
+};
+if (st.graded) grade(); else count();
+}
+</script>
+</html>
