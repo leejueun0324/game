@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>주식 검색</title>
+<meta name="claude:search" content="한국(KOSPI·KOSDAQ)과 미국(NASDAQ·NYSE) 주요 종목을 이름, 종목코드, 영문명, 초성으로 검색하는 주식 검색 페이지. 종목을 고르면 가격 차트, 시가총액, PER 등 지표와 관심 종목 기능이 나온다. 증권 앱 시세 화면과 비슷한 밝은 카드형 레이아웃이며 시세는 샘플 데이터다.">
 <style>
   :root {
     --bg: #f5f6f8; --card: #fff; --text: #15181e; --sub: #6b7280; --line: #e5e7eb;
@@ -281,7 +282,7 @@ $q.onkeydown = e => {
 function select(code){
   selected = stocks.find(s => s.code === code);
   recent = [code, ...recent.filter(c => c !== code)].slice(0, 5); store.set("stock_recent", recent);
-  location.hash = code;
+  location.hash = code.replace(".", "-");
   renderDetail(); search();
 }
 
@@ -372,7 +373,7 @@ function drawChart(){
 addEventListener("resize", () => selected && drawChart());
 
 renderTabs();
-selected = stocks.find(s => s.code === decodeURIComponent(location.hash.slice(1))) || null;
+selected = stocks.find(s => s.code.replace(".", "-") === location.hash.slice(1)) || null;
 search(); renderDetail();
 </script>
 </body>
