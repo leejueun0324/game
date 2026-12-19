@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주식 검색</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --text: #15181e; --sub: #6b7280; --line: #e5e7eb;
+    --up: #e5383b; --down: #2463eb; --accent: #4f46e5; --hover: #f1f2f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b22; --text: #eceef2; --sub: #9aa1ad; --line: #2a2f3a;
+            --up: #ff5c5f; --down: #5b8cff; --accent: #8b85ff; --hover: #20242d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  header { padding: 28px 20px 8px; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .note { color: var(--sub); font-size: 13px; margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px 20px 40px;
+    display: grid; grid-template-columns: 380px 1fr; gap: 18px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .search { position: relative; padding: 14px; }
+  .search input { width: 100%; padding: 12px 14px 12px 40px; font-size: 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); outline: none; }
+  .search input:focus { border-color: var(--accent); }
+  .search svg { position: absolute; left: 27px; top: 27px; color: var(--sub); }
+  .tabs { display: flex; gap: 6px; padding: 0 14px 10px; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--line); background: transparent; color: var(--sub); border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .list { list-style: none; margin: 0; padding: 0 6px 8px; max-height: 62vh; overflow: auto; }
+  .list li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; cursor: pointer; }
+  .list li:hover, .list li.sel { background: var(--hover); }
+  .logo { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; font-size: 14px; color: #fff; flex: none; }
+  .nm { flex: 1; min-width: 0; }
+  .nm b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nm small { color: var(--sub); font-size: 12px; }
+  .px { text-align: right; font-variant-numeric: tabular-nums; }
+  .px b { display: block; font-size: 14px; }
+  .px small { font-size: 12px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  mark { background: none; color: var(--accent); font-weight: 800; }
+  .empty { color: var(--sub); text-align: center; padding: 30px 10px; font-size: 14px; }
+  .section-t { font-size: 12px; color: var(--sub); padding: 6px 16px 2px; }
+  .detail { padding: 22px; min-height: 400px; }
+  .dh { display: flex; align-items: center; gap: 12px; }
+  .dh .logo { width: 46px; height: 46px; font-size: 18px; }
+  .dh h2 { margin: 0; font-size: 22px; }
+  .dh .meta { color: var(--sub); font-size: 13px; }
+  .star { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 20px; cursor: pointer; padding: 6px 10px; color: var(--sub); }
+  .star.on { color: #f5b301; }
+  .price { margin: 18px 0 6px; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .chg { font-size: 15px; font-weight: 600; }
+  .ranges { display: flex; gap: 6px; margin: 16px 0 8px; }
+  canvas { width: 100%; height: 260px; display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat small { color: var(--sub); font-size: 12px; display: block; }
+  .stat b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .desc { margin: 16px 0 0; line-height: 1.6; font-size: 14px; }
+  .links { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .links a { font-size: 13px; color: var(--accent); text-decoration: none; border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 8px; }
+  .links a:hover { background: var(--hover); }
+  .tip { position: absolute; pointer-events: none; background: var(--text); color: var(--card);
+    font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 주식 검색</h1>
+  <p class="note">종목명·종목코드·영문명·초성(예: ㅅㅅㅈㅈ)으로 검색하세요. 표시되는 시세와 차트는 <b>예시용 샘플 데이터</b>이며 실제 시세가 아닙니다. 실제 시세는 종목 상세의 외부 링크에서 확인하세요.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="삼성전자, 005930, AAPL, ㅋㅋㅇ..." autocomplete="off" autofocus>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <ul class="list" id="list"></ul>
+  </section>
+  <section class="card detail" id="detail"></section>
+</main>
+
+<script>
+// ---- 종목 데이터 (샘플) ----
+// [코드, 한글명, 영문명, 시장, 업종, 기준가, 통화, 설명]
+const RAW = [
+  ["005930","삼성전자","Samsung Electronics","KOSPI","반도체",72000,"KRW","메모리 반도체, 스마트폰, 가전 등을 생산하는 대한민국 대표 전자기업."],
+  ["000660","SK하이닉스","SK hynix","KOSPI","반도체",185000,"KRW","D램과 낸드플래시를 주력으로 하는 메모리 반도체 기업. HBM 분야 강자."],
+  ["373220","LG에너지솔루션","LG Energy Solution","KOSPI","2차전지",380000,"KRW","전기차·ESS용 리튬이온 배터리를 생산하는 글로벌 배터리 기업."],
+  ["207940","삼성바이오로직스","Samsung Biologics","KOSPI","바이오",820000,"KRW","바이오의약품 위탁개발생산(CDMO) 전문 기업."],
+  ["005380","현대차","Hyundai Motor","KOSPI","자동차",240000,"KRW","승용차, 상용차, 수소전기차를 생산하는 완성차 기업."],
+  ["000270","기아","Kia","KOSPI","자동차",105000,"KRW","현대자동차그룹 계열 완성차 기업."],
+  ["068270","셀트리온","Celltrion","KOSPI","바이오",180000,"KRW","바이오시밀러 개발 및 생산 기업."],
+  ["005490","POSCO홀딩스","POSCO Holdings","KOSPI","철강",380000,"KRW","철강과 2차전지 소재 사업을 영위하는 지주회사."],
+  ["035420","NAVER","NAVER","KOSPI","인터넷",190000,"KRW","국내 1위 검색 포털과 커머스, 핀테크, 웹툰 사업을 운영."],
+  ["035720","카카오","Kakao","KOSPI","인터넷",45000,"KRW","메신저 카카오톡 기반의 플랫폼·콘텐츠·금융 사업 기업."],
+  ["051910","LG화학","LG Chem","KOSPI","화학",350000,"KRW","석유화학, 첨단소재, 생명과학 사업을 영위하는 화학 기업."],
+  ["006400","삼성SDI","Samsung SDI","KOSPI","2차전지",400000,"KRW","배터리와 전자재료를 생산하는 삼성 계열사."],
+  ["105560","KB금융","KB Financial Group","KOSPI","금융",70000,"KRW","국민은행을 중심으로 한 금융지주회사."],
+  ["055550","신한지주","Shinhan Financial Group","KOSPI","금융",48000,"KRW","신한은행, 신한카드 등을 거느린 금융지주회사."],
+  ["012330","현대모비스","Hyundai Mobis","KOSPI","자동차부품",230000,"KRW","자동차 모듈과 핵심 부품, A/S 부품 사업 기업."],
+  ["028260","삼성물산","Samsung C&T","KOSPI","건설",140000,"KRW","건설, 상사, 패션, 리조트 사업을 영위하는 삼성 계열사."],
+  ["066570","LG전자","LG Electronics","KOSPI","가전",95000,"KRW","가전, TV, 전장부품을 생산하는 전자기업."],
+  ["017670","SK텔레콤","SK Telecom","KOSPI","통신",52000,"KRW","국내 1위 이동통신 사업자."],
+  ["030200","KT","KT","KOSPI","통신",38000,"KRW","유무선 통신과 미디어, 클라우드 사업 기업."],
+  ["034730","SK","SK Inc.","KOSPI","지주",150000,"KRW","SK그룹의 지주회사."],
+  ["003550","LG","LG Corp.","KOSPI","지주",80000,"KRW","LG그룹의 지주회사."],
+  ["015760","한국전력","KEPCO","KOSPI","전력",21000,"KRW","국내 전력 송배전 및 판매를 담당하는 공기업."],
+  ["032830","삼성생명","Samsung Life","KOSPI","보험",85000,"KRW","국내 최대 생명보험사."],
+  ["009540","HD한국조선해양","HD KSOE","KOSPI","조선",180000,"KRW","HD현대그룹의 조선 중간지주회사."],
+  ["012450","한화에어로스페이스","Hanwha Aerospace","KOSPI","방산",350000,"KRW","항공기 엔진, 방산, 우주 사업 기업."],
+  ["010130","고려아연","Korea Zinc","KOSPI","비철금속",800000,"KRW","아연, 연, 금, 은 등을 생산하는 비철금속 제련 기업."],
+  ["259960","크래프톤","KRAFTON","KOSPI","게임",300000,"KRW","배틀그라운드 개발사로 알려진 게임 기업."],
+  ["036570","엔씨소프트","NCSOFT","KOSPI","게임",200000,"KRW","리니지 시리즈를 서비스하는 게임 기업."],
+  ["090430","아모레퍼시픽","Amorepacific","KOSPI","화장품",130000,"KRW","설화수, 라네즈 등의 브랜드를 보유한 화장품 기업."],
+  ["247540","에코프로비엠","EcoPro BM","KOSDAQ","2차전지",180000,"KRW","하이니켈 양극재를 생산하는 2차전지 소재 기업."],
+  ["086520","에코프로","EcoPro","KOSDAQ","2차전지",90000,"KRW","에코프로그룹 지주회사."],
+  ["196170","알테오젠","Alteogen","KOSDAQ","바이오",300000,"KRW","피하주사 제형 변경 플랫폼 기술을 보유한 바이오 기업."],
+  ["028300","HLB","HLB","KOSDAQ","바이오",70000,"KRW","항암 신약을 개발하는 바이오 기업."],
+  ["041510","에스엠","SM Entertainment","KOSDAQ","엔터",80000,"KRW","K-POP 아티스트를 보유한 엔터테인먼트 기업."],
+  ["035900","JYP Ent.","JYP Entertainment","KOSDAQ","엔터",60000,"KRW","K-POP 아티스트를 보유한 엔터테인먼트 기업."],
+  ["293490","카카오게임즈","Kakao Games","KOSDAQ","게임",20000,"KRW","카카오 계열 게임 퍼블리셔."],
+  ["263750","펄어비스","Pearl Abyss","KOSDAQ","게임",35000,"KRW","검은사막 개발사."],
+  ["058470","리노공업","Leeno Industrial","KOSDAQ","반도체",200000,"KRW","반도체 테스트 소켓·핀을 생산하는 기업."],
+  ["AAPL","애플","Apple","NASDAQ","IT하드웨어",230,"USD","아이폰, 맥, 서비스 사업을 영위하는 세계 최대 기술 기업 중 하나."],
+  ["MSFT","마이크로소프트","Microsoft","NASDAQ","소프트웨어",420,"USD","윈도우, 오피스, 애저 클라우드를 운영하는 소프트웨어 기업."],
+  ["NVDA","엔비디아","NVIDIA","NASDAQ","반도체",140,"USD","GPU와 AI 가속기를 설계하는 반도체 기업."],
+  ["GOOGL","알파벳","Alphabet","NASDAQ","인터넷",170,"USD","구글 검색, 유튜브, 클라우드를 운영하는 구글의 모회사."],
+  ["AMZN","아마존","Amazon","NASDAQ","유통",190,"USD","전자상거래와 AWS 클라우드 사업 기업."],
+  ["META","메타","Meta Platforms","NASDAQ","인터넷",560,"USD","페이스북, 인스타그램, 왓츠앱 운영 기업."],
+  ["TSLA","테슬라","Tesla","NASDAQ","자동차",250,"USD","전기차, 에너지 저장 장치를 생산하는 기업."],
+  ["NFLX","넷플릭스","Netflix","NASDAQ","미디어",700,"USD","글로벌 동영상 스트리밍 서비스 기업."],
+  ["AMD","AMD","Advanced Micro Devices","NASDAQ","반도체",150,"USD","CPU와 GPU를 설계하는 반도체 기업."],
+  ["INTC","인텔","Intel","NASDAQ","반도체",22,"USD","PC·서버용 CPU를 생산하는 반도체 기업."],
+  ["AVGO","브로드컴","Broadcom","NASDAQ","반도체",170,"USD","네트워크·통신용 반도체 및 인프라 소프트웨어 기업."],
+  ["COST","코스트코","Costco","NASDAQ","유통",900,"USD","회원제 창고형 할인점 기업."],
+  ["QCOM","퀄컴","Qualcomm","NASDAQ","반도체",165,"USD","모바일 AP와 통신 칩을 설계하는 기업."],
+  ["JPM","JP모건체이스","JPMorgan Chase","NYSE","금융",220,"USD","미국 최대 은행 지주회사."],
+  ["V","비자","Visa","NYSE","금융",290,"USD","글로벌 결제 네트워크 기업."],
+  ["KO","코카콜라","Coca-Cola","NYSE","음료",64,"USD","세계 최대 음료 기업."],
+  ["DIS","디즈니","Walt Disney","NYSE","미디어",95,"USD","테마파크, 영화, 스트리밍 사업 미디어 기업."],
+  ["NKE","나이키","Nike","NYSE","의류",78,"USD","글로벌 스포츠 의류·신발 기업."],
+  ["WMT","월마트","Walmart","NYSE","유통",80,"USD","세계 최대 오프라인 유통 기업."],
+  ["BRK.B","버크셔해서웨이","Berkshire Hathaway","NYSE","지주",460,"USD","워런 버핏이 이끄는 투자 지주회사."],
+  ["TSM","TSMC","Taiwan Semiconductor","NYSE","반도체",190,"USD","세계 최대 파운드리(반도체 위탁생산) 기업."],
+  ["XOM","엑슨모빌","Exxon Mobil","NYSE","에너지",115,"USD","미국 최대 석유·가스 기업."],
+  ["PFE","화이자","Pfizer","NYSE","제약",27,"USD","글로벌 제약 기업."],
+];
+
+const COLORS = ["#4f46e5","#0ea5e9","#10b981","#f59e0b","#ef4444","#8b5cf6","#ec4899","#14b8a6","#f97316","#6366f1"];
+
+// ---- 결정적 난수 (종목별로 항상 같은 샘플 차트) ----
+function hash(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function rng(seed){ return () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+const stocks = RAW.map(([code,name,en,market,sector,base,cur,desc]) => {
+  const r = rng(hash(code));
+  const tick = cur === "KRW" ? (base >= 500000 ? 1000 : base >= 100000 ? 500 : base >= 50000 ? 100 : base >= 10000 ? 50 : 10) : 0.01;
+  // 1년(약 250거래일) 샘플 가격 생성
+  const days = 250, hist = [];
+  let p = base * (0.75 + r() * 0.4); const drift = (r() - 0.45) * 0.002, vol = 0.012 + r() * 0.02;
+  for (let i = 0; i < days; i++) { p *= 1 + drift + (r() - 0.5) * 2 * vol; hist.push(p); }
+  const k = base / hist[days - 1]; // 마지막 값이 기준가가 되도록 보정
+  const round = v => cur === "KRW" ? Math.round(v / tick) * tick : Math.round(v * 100) / 100;
+  const h = hist.map(v => round(v * k));
+  const price = h[days - 1], prev = h[days - 2];
+  const shares = (cur === "KRW" ? 2e7 + r() * 6e8 : 3e8 + r() * 1.5e10);
+  return { code, name, en, market, sector, cur, desc, hist: h, price, prev,
+    change: price - prev, rate: (price - prev) / prev * 100,
+    high52: Math.max(...h), low52: Math.min(...h),
+    volume: Math.round((cur === "KRW" ? 1e5 : 1e6) * (1 + r() * 40)),
+    cap: price * shares, per: (5 + r() * 40).toFixed(1), pbr: (0.4 + r() * 8).toFixed(2),
+    div: (r() * 4).toFixed(2), color: COLORS[hash(code) % COLORS.length],
+    cho: chosung(name), key: (name + " " + en + " " + code).toLowerCase() };
+});
+
+// ---- 한글 초성 ----
+function chosung(s){
+  const C = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  return [...s].map(ch => { const c = ch.charCodeAt(0) - 0xAC00;
+    return c >= 0 && c < 11172 ? C[Math.floor(c / 588)] : ch.toLowerCase(); }).join("");
+}
+const isCho = s => /^[ㄱ-ㅎ]+$/.test(s);
+
+// ---- 포맷 ----
+const fmt = (v, cur) => cur === "KRW" ? Math.round(v).toLocaleString("ko-KR") + "원" : "$" + v.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmtChg = (s) => { const sign = s.change > 0 ? "▲" : s.change < 0 ? "▼" : "";
+  const amt = s.cur === "KRW" ? Math.abs(s.change).toLocaleString("ko-KR") : Math.abs(s.change).toFixed(2);
+  return `${sign}${amt} (${s.rate > 0 ? "+" : ""}${s.rate.toFixed(2)}%)`; };
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
+function fmtCap(v, cur){
+  if (cur === "KRW") { const jo = v / 1e12; return jo >= 1 ? jo.toFixed(1) + "조원" : Math.round(v / 1e8).toLocaleString() + "억원"; }
+  return v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + "T" : "$" + (v / 1e9).toFixed(1) + "B";
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function hl(text, q){
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+
+// ---- 상태 ----
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+                set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let favs = store.get("stock_favs", []);
+let recent = store.get("stock_recent", []);
+let market = "전체", selected = null, range = "3M", cursor = -1, shown = [];
+const MARKETS = ["전체", "관심", "KOSPI", "KOSDAQ", "NASDAQ", "NYSE"];
+
+const $q = document.getElementById("q"), $list = document.getElementById("list"),
+      $tabs = document.getElementById("tabs"), $detail = document.getElementById("detail");
+
+function renderTabs(){
+  $tabs.innerHTML = MARKETS.map(m => `<button class="tab ${m === market ? "on" : ""}" data-m="${m}">${m === "관심" ? "★ 관심" : m}</button>`).join("");
+}
+$tabs.onclick = e => { const m = e.target.dataset.m; if (!m) return; market = m; renderTabs(); search(); };
+
+function score(s, q){
+  if (!q) return 1;
+  if (isCho(q)) return s.cho.startsWith(q) ? 3 : s.cho.includes(q) ? 2 : 0;
+  const n = s.name.toLowerCase(), c = s.code.toLowerCase(), e = s.en.toLowerCase();
+  if (n === q || c === q) return 10;
+  if (n.startsWith(q) || c.startsWith(q)) return 6;
+  if (e.startsWith(q)) return 5;
+  if (s.key.includes(q)) return 3;
+  if (s.sector.includes(q)) return 1;
+  return 0;
+}
+
+function search(){
+  const q = $q.value.trim().toLowerCase();
+  let pool = stocks;
+  if (market === "관심") pool = stocks.filter(s => favs.includes(s.code));
+  else if (market !== "전체") pool = stocks.filter(s => s.market === market);
+  shown = pool.map(s => [s, score(s, q)]).filter(x => x[1] > 0)
+    .sort((a, b) => b[1] - a[1] || b[0].cap * (b[0].cur === "USD" ? 1400 : 1) - a[0].cap * (a[0].cur === "USD" ? 1400 : 1))
+    .map(x => x[0]);
+  cursor = -1;
+  let html = "";
+  if (!q && market === "전체" && recent.length) {
+    const rs = recent.map(c => stocks.find(s => s.code === c)).filter(Boolean);
+    html += `<div class="section-t">최근 본 종목</div>` + rs.map(s => item(s, "")).join("") + `<div class="section-t">전체 종목</div>`;
+    shown = [...rs, ...shown.filter(s => !recent.includes(s.code))];
+    html += shown.slice(rs.length).map(s => item(s, "")).join("");
+  } else {
+    html = shown.map(s => item(s, isCho(q) ? "" : q)).join("");
+  }
+  if (!shown.length) html = `<div class="empty">${market === "관심" && !favs.length ? "관심 종목이 없습니다.<br>종목 상세에서 ☆를 눌러 추가하세요." : `'${esc($q.value)}'에 대한 검색 결과가 없습니다.`}</div>`;
+  $list.innerHTML = html;
+}
+function item(s, q){
+  return `<li data-c="${s.code}" class="${selected === s ? "sel" : ""}">
+    <div class="logo" style="background:${s.color}">${esc(s.name[0])}</div>
+    <div class="nm"><b>${hl(s.name, q)}</b><small>${hl(s.code, q)} · ${s.market} · ${s.sector}</small></div>
+    <div class="px"><b>${fmt(s.price, s.cur)}</b><small class="${cls(s.change)}">${s.rate > 0 ? "+" : ""}${s.rate.toFixed(2)}%</small></div></li>`;
+}
+
+$list.onclick = e => { const li = e.target.closest("li"); if (li) select(li.dataset.c); };
+$q.oninput = search;
+$q.onkeydown = e => {
+  const lis = [...$list.querySelectorAll("li")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); if (!lis.length) return;
+    cursor = (cursor + (e.key === "ArrowDown" ? 1 : -1) + lis.length) % lis.length;
+    lis.forEach((li, i) => li.classList.toggle("sel", i === cursor));
+    lis[cursor].scrollIntoView({block: "nearest"});
+  } else if (e.key === "Enter" && lis.length) select(lis[Math.max(cursor, 0)].dataset.c);
+};
+
+function select(code){
+  selected = stocks.find(s => s.code === code);
+  recent = [code, ...recent.filter(c => c !== code)].slice(0, 5); store.set("stock_recent", recent);
+  location.hash = code;
+  renderDetail(); search();
+}
+
+function renderDetail(){
+  const s = selected;
+  if (!s) { $detail.innerHTML = `<div class="empty" style="padding-top:150px">왼쪽에서 종목을 검색하고 선택하세요.</div>`; return; }
+  const fav = favs.includes(s.code), kr = s.cur === "KRW";
+  const naver = kr ? `https://finance.naver.com/item/main.naver?code=${s.code}` : `https://m.stock.naver.com/worldstock/stock/${s.code.replace(".", "-")}${s.market === "NYSE" ? "" : ".O"}/total`;
+  const yahoo = `https://finance.yahoo.com/quote/${kr ? s.code + (s.market === "KOSDAQ" ? ".KQ" : ".KS") : s.code.replace(".", "-")}`;
+  $detail.innerHTML = `
+    <div class="dh">
+      <div class="logo" style="background:${s.color}">${esc(s.name[0])}</div>
+      <div><h2>${esc(s.name)}</h2><div class="meta">${s.code} · ${s.market} · ${esc(s.en)}</div></div>
+      <button class="star ${fav ? "on" : ""}" id="star" title="관심 종목">${fav ? "★" : "☆"}</button>
+    </div>
+    <div class="price">${fmt(s.price, s.cur)}</div>
+    <div class="chg ${cls(s.change)}">전일 대비 ${fmtChg(s)}</div>
+    <div class="ranges">${["1M","3M","6M","1Y"].map(r => `<button class="tab ${r === range ? "on" : ""}" data-r="${r}">${r}</button>`).join("")}</div>
+    <div style="position:relative"><canvas id="chart"></canvas><div class="tip" id="tip"></div></div>
+    <div class="grid">
+      ${stat("시가총액", fmtCap(s.cap, s.cur))}
+      ${stat("거래량", s.volume.toLocaleString() + "주")}
+      ${stat("52주 최고", fmt(s.high52, s.cur))}
+      ${stat("52주 최저", fmt(s.low52, s.cur))}
+      ${stat("PER", s.per + "배")}
+      ${stat("PBR", s.pbr + "배")}
+      ${stat("배당수익률", s.div + "%")}
+      ${stat("업종", s.sector)}
+    </div>
+    <p class="desc">${esc(s.desc)}</p>
+    <div class="links">
+      <a href="${naver}" target="_blank" rel="noopener">네이버 증권에서 실제 시세 보기 ↗</a>
+      <a href="${yahoo}" target="_blank" rel="noopener">Yahoo Finance ↗</a>
+    </div>`;
+  document.getElementById("star").onclick = () => {
+    favs = fav ? favs.filter(c => c !== s.code) : [...favs, s.code]; store.set("stock_favs", favs);
+    renderDetail(); search();
+  };
+  $detail.querySelector(".ranges").onclick = e => { if (e.target.dataset.r) { range = e.target.dataset.r; renderDetail(); } };
+  drawChart();
+}
+const stat = (k, v) => `<div class="stat"><small>${k}</small><b>${esc(String(v))}</b></div>`;
+
+function drawChart(){
+  const s = selected, cv = document.getElementById("chart"), tip = document.getElementById("tip");
+  const n = {"1M": 21, "3M": 63, "6M": 125, "1Y": 250}[range];
+  const data = s.hist.slice(-n);
+  const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const up = data[data.length - 1] >= data[0], col = css.getPropertyValue(up ? "--up" : "--down").trim();
+  const sub = css.getPropertyValue("--sub").trim(), line = css.getPropertyValue("--line").trim();
+  const min = Math.min(...data), max = Math.max(...data), pad = (max - min) * 0.1 || 1;
+  const L = 6, R = 70, T = 10, B = 24;
+  const x = i => L + (W - L - R) * i / (data.length - 1);
+  const y = v => T + (H - T - B) * (1 - (v - min + pad) / (max - min + 2 * pad));
+  // 격자
+  ctx.font = "11px sans-serif"; ctx.fillStyle = sub; ctx.strokeStyle = line; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const v = min - pad + (max - min + 2 * pad) * i / 4, yy = y(v);
+    ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(W - R, yy); ctx.stroke();
+    ctx.fillText(s.cur === "KRW" ? Math.round(v).toLocaleString() : v.toFixed(2), W - R + 6, yy + 4);
+  }
+  const dateOf = i => { const d = new Date(); d.setDate(d.getDate() - Math.round((data.length - 1 - i) * 7 / 5)); return d; };
+  ctx.fillText(dateOf(0).toLocaleDateString("ko-KR"), L, H - 6);
+  const last = dateOf(data.length - 1).toLocaleDateString("ko-KR");
+  ctx.fillText(last, W - R - ctx.measureText(last).width, H - 6);
+  // 영역 + 선
+  const g = ctx.createLinearGradient(0, T, 0, H - B); g.addColorStop(0, col + "44"); g.addColorStop(1, col + "00");
+  ctx.beginPath(); data.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+  ctx.lineTo(x(data.length - 1), H - B); ctx.lineTo(x(0), H - B); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); data.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+  const base = ctx.getImageData(0, 0, cv.width, cv.height);
+  cv.onmousemove = e => {
+    const rect = cv.getBoundingClientRect(), mx = e.clientX - rect.left;
+    const i = Math.max(0, Math.min(data.length - 1, Math.round((mx - L) / (W - L - R) * (data.length - 1))));
+    ctx.putImageData(base, 0, 0);
+    ctx.beginPath(); ctx.moveTo(x(i), T); ctx.lineTo(x(i), H - B); ctx.strokeStyle = sub; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x(i), y(data[i]), 4, 0, 7); ctx.fillStyle = col; ctx.fill();
+    tip.style.display = "block";
+    tip.textContent = `${dateOf(i).toLocaleDateString("ko-KR")}  ${fmt(data[i], s.cur)}`;
+    tip.style.left = Math.min(x(i) + 8, W - tip.offsetWidth) + "px"; tip.style.top = Math.max(0, y(data[i]) - 30) + "px";
+  };
+  cv.onmouseleave = () => { ctx.putImageData(base, 0, 0); tip.style.display = "none"; };
+}
+addEventListener("resize", () => selected && drawChart());
+
+renderTabs();
+selected = stocks.find(s => s.code === decodeURIComponent(location.hash.slice(1))) || null;
+search(); renderDetail();
+</script>
+</body>
+</html>
