@@ -37,6 +37,8 @@
 <section class="band pale" id="friends">
   <h2>친구와 함께</h2>
   <p id="where"></p>
+  <button class="go" id="gate" type="button" hidden></button>
+  <div id="room" class="line" hidden><label for="link">초대 링크 (친구에게 보내세요)<input id="link" readonly></label><div><button id="copy" type="button">링크 복사</button> <button id="leave" type="button">로그아웃</button></div></div>
   <div id="social">
     <h3>친구가 추천한 애니</h3>
     <div class="list" id="inbox"></div>
@@ -95,6 +97,18 @@
     <label for="pSort">정렬<select id="pSort"><option value="score">평점 높은 순</option><option value="at">최근 기록 순</option></select></label>
   </div>
   <div id="pList"></div>
+  <div id="pAdmin" hidden><button type="button" id="pReset">임시 비밀번호 만들기</button> <button type="button" id="pRemove">모임에서 내보내기</button><p id="pMsg" role="status"></p></div>
+</dialog>
+<dialog id="join" aria-labelledby="jTitle">
+  <button class="x" id="jClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  <h2 id="jTitle">모임에 참여하기</h2>
+  <p>처음이면 쓰고 싶은 별명과 비밀번호를 정하세요. 전에 참여했다면 그때 쓴 것을 넣으면 됩니다.</p>
+  <form id="joinForm" class="line">
+    <label for="jName">별명<input id="jName" autofocus maxlength="12" autocomplete="username" required></label>
+    <label for="jPass">비밀번호 (6자 이상)<input id="jPass" type="password" minlength="6" maxlength="100" autocomplete="current-password" required></label>
+    <button class="go" id="jGo">참여하기</button>
+    <p id="jMsg" role="status"></p>
+  </form>
 </dialog>
 <script src="data.js"></script>
 <script src="more.js"></script>

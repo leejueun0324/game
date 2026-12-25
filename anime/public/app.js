@@ -111,6 +111,9 @@
 
     $('where').textContent = state.note;
     $('social').hidden = !state.shared;
+    $('nick').hidden = !!state.server;
+    $('room').hidden = !state.link; $('link').value = state.link || '';
+    $('gate').hidden = !state.gate; $('gate').textContent = state.gate === 'join' ? '모임 참여하기' : '모임 만들기';
     const inbox = !me && !state.canWrite ? [] : people.filter(p => !p.mine).flatMap(p => p.sent)
       .filter(s => (s.to === 'all' || s.to === me?.uid) && !mine(s.id) && !me?.hidden.has(`${s.from}~${s.id}`)).sort((a, b) => b.at - a.at);
     put($('inbox'), inbox.map(s => `<div class="said"><a href="#${s.id}" aria-label="${esc(byId[s.id].title)} 자세히">${poster(byId[s.id])}</a><div><strong>${esc(byId[s.id].title)}</strong>${s.m ? `<q>${esc(s.m)}</q>` : ''}<span class="when">${nm(s.from)} 님이 ${s.to === 'all' ? '모두에게' : '나에게'} 추천 · ${when(s.at)}</span><br><button type="button" data-hide="${esc(`${s.from}~${s.id}`)}">숨기기</button></div></div>`).join('')
@@ -143,6 +146,7 @@
       $('pShow').closest('label').hidden = p.mine;
       $('pName').textContent = p.mine ? '내가 본 애니' : `${name(p.uid)} 님이 본 애니`;
       $('pInfo').textContent = summary(p);
+      $('pAdmin').hidden = !state.admin || p.mine;
       const list = ($('pSort').value === 'at' ? [...p.reviews].sort((a, b) => b.at - a.at) : best(p)).filter(r => show === 'all' || (show === 'both') === !!mine(r.id));
       put($('pList'), list.map(r => `<a class="said" href="#${r.id}">${poster(byId[r.id])}<span><strong>${esc(byId[r.id].title)}</strong><br>${starRow(r.s)} <span class="when">${when(r.at)}</span>${r.t ? `<q>${esc(r.t)}</q>` : ''}${!p.mine && mine(r.id) ? `<br><span class="when">나: </span>${starRow(mine(r.id).s)}` : ''}</span></a>`).join('') || '<p>여기에 보여 줄 작품이 없습니다.</p>');
     }
@@ -157,7 +161,7 @@
   });
   $('friends').addEventListener('click', async e => {
     const b = e.target.closest('button'), { who: uid, hide, unsend } = b?.dataset || {};
-    if (uid) { who = uid; drawSocial(); $('person').showModal(); $('person').scrollTop = 0; }
+    if (uid) { who = uid; $('pMsg').textContent = ''; resetAdmin(); drawSocial(); $('person').showModal(); $('person').scrollTop = 0; }
     if (!hide && !unsend) return;
     b.disabled = true;
     try { await Store.save(hide ? { d: { [hide]: Date.now() } } : { o: { [unsend]: null } }); } catch { b.disabled = false; b.textContent = '실패, 다시 시도'; }
@@ -165,6 +169,37 @@
   for (const id of ['pShow', 'pSort']) $(id).addEventListener('change', drawSocial);
   $('pClose').addEventListener('click', () => $('person').close());
   $('person').addEventListener('close', () => { who = null; });
+  // ----- 모임 참여 -----
+  const WHY = { name: '별명은 1~12자로 정해 주세요.', password: '비밀번호는 6자 이상이어야 합니다.', wrong: '비밀번호가 다릅니다. 처음 참여한다면 이미 쓰는 별명이니 다른 별명을 골라 주세요.', wait: '여러 번 틀렸습니다. 15분 뒤에 다시 시도해 주세요.', full: '모임이 가득 찼습니다.' };
+  $('gate').addEventListener('click', async () => {
+    if (state.gate === 'join') return $('join').showModal();
+    $('gate').disabled = true;
+    try { await Store.create(); } catch { $('gate').disabled = false; $('where').textContent = '모임을 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+  });
+  $('jClose').addEventListener('click', () => $('join').close());
+  $('joinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('jGo').disabled = true; $('jMsg').textContent = '';
+    try { await Store.join($('jName').value, $('jPass').value); $('jPass').value = ''; $('join').close(); }
+    catch (err) { $('jMsg').textContent = WHY[err.code] || '참여하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; }
+    $('jGo').disabled = false;
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('link').value); $('copy').textContent = '복사했어요'; setTimeout(() => { $('copy').textContent = '링크 복사'; }, 2000); }
+    catch { $('link').focus(); $('link').select(); }
+  });
+  $('leave').addEventListener('click', () => Store.leave().catch(() => { $('where').textContent = '로그아웃하지 못했습니다. 다시 시도해 주세요.'; }));
+  // 되돌릴 수 없는 일이라 두 번 눌러야 실행합니다.
+  const ADMIN = { pReset: ['reset', '임시 비밀번호 만들기'], pRemove: ['remove', '모임에서 내보내기'] };
+  const resetAdmin = () => { for (const [id, [, label]] of Object.entries(ADMIN)) { $(id).textContent = label; delete $(id).dataset.sure; } };
+  for (const [id, [action]] of Object.entries(ADMIN)) $(id).addEventListener('click', async () => {
+    if (!$(id).dataset.sure) { resetAdmin(); $(id).dataset.sure = 1; $(id).textContent = action === 'remove' ? '기록도 모두 지워집니다. 내보낼까요?' : '지금 비밀번호는 못 쓰게 됩니다. 만들까요?'; return; }
+    resetAdmin();
+    try {
+      const d = await Store.manage(action, who);
+      if (action === 'remove') $('person').close(); else $('pMsg').textContent = `임시 비밀번호: ${d.password} (이 창을 닫으면 다시 볼 수 없습니다. 친구에게 직접 알려 주세요.)`;
+    } catch { $('pMsg').textContent = FAIL; }
+  });
   $('rec').addEventListener('submit', async e => {
     e.preventDefault();
     const to = $('to').value, id = open;
@@ -251,7 +286,8 @@
     const key = JSON.stringify(reviews.map(r => [r.mine, r.id, r.s]));
     if (key !== mineKey) { mineKey = key; drawPicks(); }
     drawGrid(); drawSocial(); drawDetail();
-  }, s => { state = s; drawDetail(); drawSocial(); });
+  }, s => { const before = state.gate; state = s; drawDetail(); drawSocial();
+    if (s.gate === 'join' && before !== 'join' && !document.querySelector('dialog[open]')) $('join').showModal(); });
 
   // 새 버전이 게시되어 페이지가 다시 열려도 쓰던 내용을 되살립니다.
   const hot = window.claude?.hot;
