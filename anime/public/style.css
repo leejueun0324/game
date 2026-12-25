@@ -19,13 +19,6 @@ button{cursor:pointer;min-height:44px;border:2px solid currentColor;border-radiu
 .band,.hero{width:min(1180px,86vw);margin:28px auto;padding:clamp(24px,4vw,52px) clamp(16px,4vw,48px);border-radius:18px;background:var(--panel)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .hero{position:relative;color:var(--wine);padding-top:14px;isolation:isolate}
-/* 사이트를 열면 처음 보이는 표지 한 장. 그림과 화면 비율이 다르면 남는 곳을 흐린 그림으로 채웁니다 */
-.cover{position:relative;display:grid;place-items:center;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:#f7bcd3}
-.cover::before{content:"";position:absolute;inset:-40px;z-index:-1;background:url(cover.jpg) top/cover;filter:blur(30px)}
-.cover img{position:absolute;inset:0;margin:auto;height:100%;width:auto;mask-image:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000)}
-@media(max-aspect-ratio:941/1672){.cover img{width:100%;height:auto;mask-image:linear-gradient(#0000,#000 9%,#000 91%,#0000)}}
-.cover .go{position:absolute;bottom:max(24px,5svh);padding:12px 36px;border-radius:30px;border:2px solid #fff;font-weight:600;font-size:18px}
-.cover:focus-visible{outline-offset:-6px}
 nav{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}
 nav a{color:inherit;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a:hover{text-decoration:underline}
