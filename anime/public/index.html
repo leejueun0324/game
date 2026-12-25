@@ -3,26 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오늘의 애니</title>
-<meta name="claude:search" content="애니메이션 추천 사이트. 분위기와 길이를 고르면 볼만한 애니를 추천하고, 작품마다 별점과 한줄평을 남기고, 친구가 본 애니 목록을 보거나 친구에게 추천을 보낼 수 있다. 파란 여름 하늘 그림과 작품별 표지가 있는 한국어 페이지. Anime recommendation, ratings and one-line reviews, like a small Letterboxd or MyAnimeList.">
+<title>애니 추천</title>
+<meta name="claude:search" content="애니메이션 추천 사이트. 분위기와 길이를 고르면 볼만한 애니를 추천하고, 작품마다 별점과 한줄평을 남기고, 친구가 본 애니 목록을 보거나 친구에게 추천을 보낼 수 있다. 벚꽃과 필름을 그린 분홍빛 표지와 작품별 포스터가 있는 한국어 페이지. Anime recommendation, ratings and one-line reviews, like a small Letterboxd or MyAnimeList.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
+<meta property="og:title" content="애니 추천">
+<meta property="og:description" content="기분에 맞는 애니를 추천받고, 친구들과 본 애니와 한줄평을 나눠요.">
+<meta property="og:image" content="https://leejueun0324.github.io/game/anime/public/preview.jpg">
+<meta property="og:type" content="website">
 </head>
 <body>
 <header class="hero" id="top">
-  <svg class="scene" viewBox="0 0 1400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset=".6" stop-color="var(--skym)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
-    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="var(--sea1)"/><stop offset="1" stop-color="var(--sea2)"/></linearGradient></defs>
-    <path fill="url(#sky)" d="M0 0H1400V760H0z"/>
-    <g fill="var(--shade)"><circle cx="860" cy="480" r="110"/><circle cx="980" cy="400" r="130"/><circle cx="1090" cy="290" r="120"/><circle cx="1200" cy="380" r="140"/><circle cx="1330" cy="470" r="130"/><path d="M690 620q10-100 130-110H1400V620z"/></g>
-    <g fill="var(--cloud)"><circle cx="845" cy="462" r="92"/><circle cx="950" cy="375" r="112"/><circle cx="1062" cy="260" r="106"/><circle cx="1140" cy="330" r="110"/><circle cx="1290" cy="430" r="112"/><circle cx="1030" cy="430" r="100"/></g>
-    <path fill="url(#sea)" d="M0 600H1400V760H0z"/>
-    <path d="M760 622h180M1010 640h240M880 664h120M120 630h160" stroke="var(--cloud)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
-    <path d="M0 700Q500 640 1400 706V760H0z" fill="var(--grass)"/><path d="M0 728Q600 690 1400 732V760H0z" fill="var(--grass2)"/>
-    <g stroke="var(--pole)" fill="none"><path d="M1240 740V150" stroke-width="15"/><path d="M1180 190h120M1192 232h96" stroke-width="9"/><path d="M660 742V400" stroke-width="7"/><path d="M632 420h56M638 440h44" stroke-width="5"/><path d="M1190 186Q900 420 640 416M1290 186Q960 440 680 416M1200 228Q920 460 644 437M1400 230Q1340 220 1290 186" stroke-width="2.5"/></g>
-    <g><path d="M740 590h330q22 0 26 24l8 72H740z" fill="#f6f3ea"/><path d="M740 650h360l4 36H740z" fill="#e6402a"/><path d="M760 606h62v36h-62zM836 606h62v36h-62zM912 606h62v36h-62zM988 606h80l8 36h-88z" fill="#234a6d"/><path d="M760 606h30l-20 36h-10zM912 606h30l-20 36h-10z" fill="#6fa8cf"/><path d="M730 686h390v8H730z" fill="#39424c"/><circle cx="800" cy="694" r="11" fill="#39424c"/><circle cx="1040" cy="694" r="11" fill="#39424c"/><path d="M700 706H1400M0 706H700" stroke="#7a5a45" stroke-width="5"/></g>
-  </svg>
-  <nav><a class="logo" href="#top">오늘의 애니</a><a href="#picks">추천</a><a href="#friends">친구</a><a href="#works">전체 작품</a><a href="#feed">한줄평</a></nav>
+  <nav><a class="logo" href="#top">애니 추천</a><a href="#picks">추천</a><a href="#friends">친구</a><a href="#works">전체 작품</a><a href="#feed">한줄평</a></nav>
+  <img class="cover" src="cover.jpg" width="941" height="1672" alt="애니 추천, Anime Recommendation. 벚꽃과 필름, 헤드폰이 있는 분홍빛 표지">
   <form id="pick" class="ask">
     <h1>오늘은 어떤<br>애니를 볼까요?</h1>
     <fieldset><legend>지금 기분은</legend><div class="chips" id="moods"></div></fieldset>
@@ -65,7 +58,7 @@
   <div id="feedList"></div>
 </section>
 </main>
-<footer class="band"><p><strong>오늘의 애니</strong></p><p>표지 이미지의 저작권은 각 작품의 권리자에게 있습니다. 표지 출처: <a class="in" href="https://www.themoviedb.org">TMDB</a>, <a class="in" href="https://anilist.co">AniList</a>. 화수는 표시된 시즌 기준입니다.</p><a href="#top">맨 위로</a></footer>
+<footer class="band"><p><strong>애니 추천</strong></p><p>표지 이미지의 저작권은 각 작품의 권리자에게 있습니다. 표지 출처: <a class="in" href="https://www.themoviedb.org">TMDB</a>, <a class="in" href="https://anilist.co">AniList</a>. 화수는 표시된 시즌 기준입니다.</p><a href="#top">맨 위로</a></footer>
 
 <dialog id="detail" aria-labelledby="dTitle">
   <button class="x" id="close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>

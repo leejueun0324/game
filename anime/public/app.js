@@ -192,7 +192,7 @@
   });
   // 휴대폰 등 공유 창이 있는 곳에서만 보입니다.
   $('send').hidden = !navigator.share;
-  $('send').addEventListener('click', () => navigator.share({ title: '오늘의 애니', text: '나랑 같이 본 애니랑 한줄평 나누자!', url: $('link').value }).catch(() => {}));
+  $('send').addEventListener('click', () => navigator.share({ title: '애니 추천', text: '나랑 같이 본 애니랑 한줄평 나누자!', url: $('link').value }).catch(() => {}));
   $('leave').addEventListener('click', () => Store.leave().catch(() => { $('where').textContent = '로그아웃하지 못했습니다. 다시 시도해 주세요.'; }));
   // 되돌릴 수 없는 일이라 두 번 눌러야 실행합니다.
   const ADMIN = { pReset: ['reset', '임시 비밀번호 만들기'], pRemove: ['remove', '모임에서 내보내기'] };
