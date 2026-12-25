@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 애니</title>
+<meta name="claude:search" content="애니메이션 추천 사이트. 분위기와 길이를 고르면 볼만한 애니를 추천하고, 작품마다 별점과 한줄평을 남길 수 있다. 파란 여름 하늘 그림과 직접 그린 작품별 포스터가 있는 한국어 페이지. Anime recommendation, ratings and one-line reviews, like a small Letterboxd or MyAnimeList.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero" id="top">
+  <svg class="scene" viewBox="0 0 1400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset=".6" stop-color="var(--skym)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="var(--sea1)"/><stop offset="1" stop-color="var(--sea2)"/></linearGradient></defs>
+    <path fill="url(#sky)" d="M0 0H1400V760H0z"/>
+    <g fill="var(--shade)"><circle cx="860" cy="480" r="110"/><circle cx="980" cy="400" r="130"/><circle cx="1090" cy="290" r="120"/><circle cx="1200" cy="380" r="140"/><circle cx="1330" cy="470" r="130"/><path d="M690 620q10-100 130-110H1400V620z"/></g>
+    <g fill="var(--cloud)"><circle cx="845" cy="462" r="92"/><circle cx="950" cy="375" r="112"/><circle cx="1062" cy="260" r="106"/><circle cx="1140" cy="330" r="110"/><circle cx="1290" cy="430" r="112"/><circle cx="1030" cy="430" r="100"/></g>
+    <path fill="url(#sea)" d="M0 600H1400V760H0z"/>
+    <path d="M760 622h180M1010 640h240M880 664h120M120 630h160" stroke="var(--cloud)" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <path d="M0 700Q500 640 1400 706V760H0z" fill="var(--grass)"/><path d="M0 728Q600 690 1400 732V760H0z" fill="var(--grass2)"/>
+    <g stroke="var(--pole)" fill="none"><path d="M1240 740V150" stroke-width="15"/><path d="M1180 190h120M1192 232h96" stroke-width="9"/><path d="M660 742V400" stroke-width="7"/><path d="M632 420h56M638 440h44" stroke-width="5"/><path d="M1190 186Q900 420 640 416M1290 186Q960 440 680 416M1200 228Q920 460 644 437M1400 230Q1340 220 1290 186" stroke-width="2.5"/></g>
+    <g><path d="M740 590h330q22 0 26 24l8 72H740z" fill="#f6f3ea"/><path d="M740 650h360l4 36H740z" fill="#e6402a"/><path d="M760 606h62v36h-62zM836 606h62v36h-62zM912 606h62v36h-62zM988 606h80l8 36h-88z" fill="#234a6d"/><path d="M760 606h30l-20 36h-10zM912 606h30l-20 36h-10z" fill="#6fa8cf"/><path d="M730 686h390v8H730z" fill="#39424c"/><circle cx="800" cy="694" r="11" fill="#39424c"/><circle cx="1040" cy="694" r="11" fill="#39424c"/><path d="M700 706H1400M0 706H700" stroke="#7a5a45" stroke-width="5"/></g>
+  </svg>
+  <nav><a class="logo" href="#top">오늘의 애니</a><a href="#picks">추천</a><a href="#works">전체 작품</a><a href="#feed">한줄평</a></nav>
+  <form id="pick" class="ask">
+    <h1>오늘은 어떤<br>애니를 볼까요?</h1>
+    <fieldset><legend>지금 기분은</legend><div class="chips" id="moods"></div></fieldset>
+    <fieldset><legend>보고 싶은 길이</legend><div class="chips" id="lens"></div></fieldset>
+  </form>
+</header>
+<main>
+<section class="band blue" id="picks">
+  <div class="row"><h2>이 작품은 어때요?</h2><button id="more" type="button">다른 작품 추천</button></div>
+  <div class="picks" id="pickList" aria-live="polite"></div>
+</section>
+<section class="band" id="works">
+  <h2>전체 작품</h2>
+  <div class="tools">
+    <label for="q">검색<input id="q" type="search" placeholder="제목, 제작사, 장르" autocomplete="off"></label>
+    <label for="genre">장르<select id="genre"><option value="">모든 장르</option></select></label>
+    <label for="sort">정렬<select id="sort"><option value="score">평점 높은 순</option><option value="count">평가 많은 순</option><option value="new">최신순</option><option value="old">오래된 순</option><option value="name">가나다순</option></select></label>
+    <label class="tick" for="unseen"><input id="unseen" type="checkbox">아직 평가 안 한 작품만</label>
+  </div>
+  <p id="count" role="status"></p>
+  <div class="grid" id="grid"></div>
+</section>
+<section class="band pale" id="feed">
+  <h2>방금 올라온 한줄평</h2>
+  <p id="where"></p>
+  <div id="feedList"></div>
+</section>
+</main>
+<footer class="band"><p><strong>오늘의 애니</strong></p><p>포스터는 작품에서 떠올린 이미지를 직접 그린 것으로, 공식 이미지가 아닙니다. 화수는 표시된 시즌 기준입니다.</p><a href="#top">맨 위로</a></footer>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <button id="close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  <div class="info"><div id="dPoster"></div><div><h2 id="dTitle"></h2><p id="dMeta"></p><p id="dAvg"></p><p id="dText"></p></div></div>
+  <form id="review">
+    <fieldset id="stars"><legend>내 평점</legend></fieldset>
+    <label for="line">한줄평 <span id="left"></span></label>
+    <input id="line" maxlength="60" placeholder="스포일러 없이 한 줄로 (선택)" autocomplete="off">
+    <div class="row"><button id="save" class="go">남기기</button><button id="del" type="button" hidden>내 평가 삭제</button></div>
+    <p id="msg" role="status"></p>
+  </form>
+  <h3>한줄평</h3>
+  <div id="dList"></div>
+</dialog>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
