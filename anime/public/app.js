@@ -91,7 +91,7 @@
   const rated = p => p.reviews.filter(r => r.s);
   const best = p => [...p.reviews].sort((a, b) => b.s - a.s || b.at - a.at);
   function summary(p) {
-    const l = rated(p), out = [`본 애니 ${p.reviews.length}편`];
+    const l = rated(p), out = [...(state.online?.has(p.uid) ? ['접속 중'] : []), `본 애니 ${p.reviews.length}편`];
     if (l.length) out.push(`평균 ${(l.reduce((t, r) => t + r.s, 0) / l.length).toFixed(1)}점`);
     if (!p.mine) {
       // 둘 다 별점을 준 작품이 3편 이상일 때만 취향 일치도를 계산합니다.
@@ -112,7 +112,7 @@
     $('where').textContent = state.note;
     $('social').hidden = !state.shared;
     $('nick').hidden = !!state.server;
-    $('leave').hidden = !!state.local; $('linkLabel').textContent = state.local ? '내 목록 링크 (기록이 바뀌면 다시 보내 주세요)' : '초대 링크 (친구에게 보내세요)';
+    $('leave').hidden = !!state.local; $('linkLabel').textContent = state.local ? '내 목록 링크 (친구에게 보내세요)' : '초대 링크 (친구에게 보내세요)';
     $('room').hidden = !state.link; $('link').value = state.link || '';
     $('gate').hidden = !state.gate; $('gate').textContent = state.gate === 'join' ? '모임 참여하기' : '모임 만들기';
     const inbox = !me && !state.canWrite ? [] : people.filter(p => !p.mine).flatMap(p => p.sent)
@@ -190,6 +190,9 @@
     try { await navigator.clipboard.writeText($('link').value); $('copy').textContent = '복사했어요'; setTimeout(() => { $('copy').textContent = '링크 복사'; }, 2000); }
     catch { $('link').focus(); $('link').select(); }
   });
+  // 휴대폰 등 공유 창이 있는 곳에서만 보입니다.
+  $('send').hidden = !navigator.share;
+  $('send').addEventListener('click', () => navigator.share({ title: '오늘의 애니', text: '나랑 같이 본 애니랑 한줄평 나누자!', url: $('link').value }).catch(() => {}));
   $('leave').addEventListener('click', () => Store.leave().catch(() => { $('where').textContent = '로그아웃하지 못했습니다. 다시 시도해 주세요.'; }));
   // 되돌릴 수 없는 일이라 두 번 눌러야 실행합니다.
   const ADMIN = { pReset: ['reset', '임시 비밀번호 만들기'], pRemove: ['remove', '모임에서 내보내기'] };
@@ -211,7 +214,7 @@
     $('recSend').disabled = false;
     if (open !== id) return;
     if (ok) $('recMsg').value = '';
-    $('recInfo').textContent = ok ? (state.local ? '추천을 내 목록에 담았습니다. 내 목록 링크를 친구에게 보내면 전해집니다.' : '추천을 보냈습니다. 받은 친구의 추천함에 나타납니다.') : FAIL;
+    $('recInfo').textContent = ok ? (state.local ? '추천을 내 목록에 담았습니다. 친구가 사이트를 열어 두면 자동으로 전해지고, 아니면 내 목록 링크를 보내 주세요.' : '추천을 보냈습니다. 받은 친구의 추천함에 나타납니다.') : FAIL;
   });
 
   // ----- 상세 창 -----
