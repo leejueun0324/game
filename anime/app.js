@@ -5,7 +5,9 @@
   const STAR = 'M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z';
   let reviews = [], state = { canWrite: false, note: '' }, skip = 0, open = null, busy = false, mineKey = '';
 
-  const poster = a => `<span class="poster"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${a.id}" x2="0" y2="1"><stop stop-color="${a.sky[0]}"/><stop offset="1" stop-color="${a.sky[1]}"/></linearGradient></defs><path d="M0 0H300V400H0z" fill="url(#g-${a.id})"/>${a.art}</svg></span>`;
+  const poster = a => `<span class="poster"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${a.id}" x2="0" y2="1"><stop stop-color="${a.sky[0]}"/><stop offset="1" stop-color="${a.sky[1]}"/></linearGradient></defs><path d="M0 0H300V400H0z" fill="url(#g-${a.id})"/>${a.art}</svg><img src="covers/${a.id}.jpg" alt="" loading="lazy"></span>`;
+  // 표지 파일이 없으면 이미지를 지워 아래의 그림이 보이게 합니다.
+  document.addEventListener('error', e => { if (e.target.matches?.('.poster img')) e.target.remove(); }, true);
   const starRow = s => `<span class="score" role="img" aria-label="5점 만점에 ${s}점">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" width="18" aria-hidden="true"><path d="${STAR}" fill="${i <= s ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5"/></svg>`).join('')}</span>`;
   const mine = id => reviews.find(r => r.mine && r.id === id);
   const stat = id => { const l = reviews.filter(r => r.id === id); return { n: l.length, avg: l.length ? l.reduce((t, r) => t + r.s, 0) / l.length : 0 }; };
