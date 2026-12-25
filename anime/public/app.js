@@ -112,6 +112,7 @@
     $('where').textContent = state.note;
     $('social').hidden = !state.shared;
     $('nick').hidden = !!state.server;
+    $('leave').hidden = !!state.local; $('linkLabel').textContent = state.local ? '내 목록 링크 (기록이 바뀌면 다시 보내 주세요)' : '초대 링크 (친구에게 보내세요)';
     $('room').hidden = !state.link; $('link').value = state.link || '';
     $('gate').hidden = !state.gate; $('gate').textContent = state.gate === 'join' ? '모임 참여하기' : '모임 만들기';
     const inbox = !me && !state.canWrite ? [] : people.filter(p => !p.mine).flatMap(p => p.sent)
@@ -147,6 +148,7 @@
       $('pName').textContent = p.mine ? '내가 본 애니' : `${name(p.uid)} 님이 본 애니`;
       $('pInfo').textContent = summary(p);
       $('pAdmin').hidden = !state.admin || p.mine;
+      $('pReset').hidden = !!state.local;
       const list = ($('pSort').value === 'at' ? [...p.reviews].sort((a, b) => b.at - a.at) : best(p)).filter(r => show === 'all' || (show === 'both') === !!mine(r.id));
       put($('pList'), list.map(r => `<a class="said" href="#${r.id}">${poster(byId[r.id])}<span><strong>${esc(byId[r.id].title)}</strong><br>${starRow(r.s)} <span class="when">${when(r.at)}</span>${r.t ? `<q>${esc(r.t)}</q>` : ''}${!p.mine && mine(r.id) ? `<br><span class="when">나: </span>${starRow(mine(r.id).s)}` : ''}</span></a>`).join('') || '<p>여기에 보여 줄 작품이 없습니다.</p>');
     }
@@ -191,9 +193,9 @@
   $('leave').addEventListener('click', () => Store.leave().catch(() => { $('where').textContent = '로그아웃하지 못했습니다. 다시 시도해 주세요.'; }));
   // 되돌릴 수 없는 일이라 두 번 눌러야 실행합니다.
   const ADMIN = { pReset: ['reset', '임시 비밀번호 만들기'], pRemove: ['remove', '모임에서 내보내기'] };
-  const resetAdmin = () => { for (const [id, [, label]] of Object.entries(ADMIN)) { $(id).textContent = label; delete $(id).dataset.sure; } };
+  const resetAdmin = () => { for (const [id, [, label]] of Object.entries(ADMIN)) { $(id).textContent = state.local ? '친구 목록에서 지우기' : label; delete $(id).dataset.sure; } };
   for (const [id, [action]] of Object.entries(ADMIN)) $(id).addEventListener('click', async () => {
-    if (!$(id).dataset.sure) { resetAdmin(); $(id).dataset.sure = 1; $(id).textContent = action === 'remove' ? '기록도 모두 지워집니다. 내보낼까요?' : '지금 비밀번호는 못 쓰게 됩니다. 만들까요?'; return; }
+    if (!$(id).dataset.sure) { resetAdmin(); $(id).dataset.sure = 1; $(id).textContent = state.local ? '내 화면에서 지울까요?' : action === 'remove' ? '기록도 모두 지워집니다. 내보낼까요?' : '지금 비밀번호는 못 쓰게 됩니다. 만들까요?'; return; }
     resetAdmin();
     try {
       const d = await Store.manage(action, who);
@@ -209,7 +211,7 @@
     $('recSend').disabled = false;
     if (open !== id) return;
     if (ok) $('recMsg').value = '';
-    $('recInfo').textContent = ok ? '추천을 보냈습니다. 받은 친구의 추천함에 나타납니다.' : FAIL;
+    $('recInfo').textContent = ok ? (state.local ? '추천을 내 목록에 담았습니다. 내 목록 링크를 친구에게 보내면 전해집니다.' : '추천을 보냈습니다. 받은 친구의 추천함에 나타납니다.') : FAIL;
   });
 
   // ----- 상세 창 -----

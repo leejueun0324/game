@@ -1,6 +1,6 @@
 // 본 애니, 평점, 한줄평, 친구 추천 저장소.
 // 세 가지 방식 중 하나로 동작합니다: claude.ai 페이지는 공유 DB, 배포한 사이트는 모임 서버(worker.js),
-// 파일을 직접 열었을 때는 이 브라우저의 localStorage.
+// 서버가 없는 곳(GitHub Pages 등)은 이 브라우저의 localStorage. 이때 친구와는 내 목록을 담은 링크를 주고받습니다.
 // 한 사람의 기록은 문서 하나에 모으고, 각자 자기 문서만 고칠 수 있습니다: reviews/<사용자 id> = {
 //   n: 별명,
 //   r: { 작품id: { s: 별점(0이면 별점 없이 봤어요), t: 한줄평, at: 시각 } },
@@ -25,6 +25,80 @@ const Store = (() => {
     hidden: new Set(Object.entries(obj(body?.d)).filter(([, v]) => v).map(([k]) => k)),
   });
   const readLocal = () => { try { return obj(JSON.parse(localStorage.getItem(KEY))); } catch { return {}; } };
+
+  // ----- 서버 없이: 내 목록을 링크에 담아 주고받기 -----
+  const FRIENDS = 'anime-friends';
+  const readFriends = () => { try { return obj(JSON.parse(localStorage.getItem(FRIENDS))); } catch { return {}; } };
+  const isId = v => typeof v === 'string' && /^p[a-z0-9]{12}$/.test(v);
+  async function pipe(bytes, stream, max = 300_000) {
+    const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader(), parts = [];
+    for (let size = 0; ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if ((size += value.length) > max) { reader.cancel(); throw new Error('too big'); }
+      parts.push(value);
+    }
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+  async function pack(data) {
+    const bytes = await pipe(new TextEncoder().encode(JSON.stringify(data)), new CompressionStream('deflate-raw'));
+    return btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function unpack(text) {
+    const bytes = Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw'))));
+  }
+  async function startLocal(onData, onState) {
+    me = readLocal().i;
+    if (!isId(me)) me = `p${Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('')}`;
+    const NOTE = '기록은 이 브라우저에 저장됩니다. 별명을 정하고 내 목록 링크를 보내면 친구 화면에 내가 추가되고, 친구도 링크를 보내 주면 서로 볼 수 있습니다.';
+    let notice = '';
+    const push = async () => {
+      const body = readLocal(), mine = person(me, body);
+      onData([mine, ...Object.entries(readFriends()).filter(([id]) => isId(id) && id !== me).map(([id, b]) => person(id, b))]);
+      const state = { local: true, shared: true, canWrite: true, admin: true, note: notice || NOTE };
+      onState(state);
+      if (!mine.nick) return;
+      try {
+        const card = { i: me, n: mine.nick, u: Date.now(), r: mine.reviews.map(r => [r.id, r.s, r.t, Math.round(r.at / 1000)]), o: mine.sent.map(s => [s.to, s.id, s.m, Math.round(s.at / 1000)]) };
+        onState({ ...state, link: `${location.href.replace(/[?#].*/, '')}#p=${await pack(card)}` });
+      } catch { /* 압축을 지원하지 않는 브라우저에서는 링크를 만들지 않습니다 */ }
+    };
+    Store.save = async patch => {
+      const body = { ...readLocal(), i: me };
+      for (const [k, v] of Object.entries(patch)) body[k] = v && typeof v === 'object' ? { ...obj(body[k]), ...v } : v;
+      localStorage.setItem(KEY, JSON.stringify(body));
+      push();
+    };
+    Store.manage = async (action, uid) => {
+      const all = readFriends();
+      delete all[uid];
+      localStorage.setItem(FRIENDS, JSON.stringify(all));
+      push();
+    };
+    const receive = async () => {
+      const text = location.hash.match(/^#p=([\w-]+)$/)?.[1];
+      if (!text) return;
+      try {
+        const c = await unpack(text);
+        if (!isId(c.i) || !Array.isArray(c.r) || !Array.isArray(c.o)) throw new Error('shape');
+        const all = readFriends(), name = String(c.n).slice(0, 12), at = Number(c.u) || 0;
+        if (c.i === me) notice = '내 목록 링크입니다. 친구에게 보내 주세요.';
+        else if ((all[c.i]?.u || 0) > at) notice = `${name} 님의 더 최근 목록이 이미 있습니다.`;
+        else {
+          all[c.i] = { n: name, u: at, r: Object.fromEntries(c.r.map(([id, s, t, at]) => [id, { s, t, at: at * 1000 }])), o: Object.fromEntries(c.o.map(([to, id, m, at]) => [`${to}~${id}`, { to, id, m, at: at * 1000 }])) };
+          localStorage.setItem(FRIENDS, JSON.stringify(all));
+          notice = `${name} 님의 목록을 받았습니다. 내 목록 링크도 보내 주면 서로 볼 수 있습니다.`;
+        }
+      } catch { notice = '친구 링크를 읽지 못했습니다. 링크가 잘리지 않았는지 확인하고 다시 받아 주세요.'; }
+      try { history.replaceState(null, '', '#friends'); } catch { /* 주소를 못 바꾸는 환경 */ }
+      document.getElementById('friends').scrollIntoView();
+    };
+    addEventListener('storage', push);
+    addEventListener('hashchange', async () => { if (location.hash.startsWith('#p=')) { await receive(); push(); } });
+    await receive();
+    return push();
+  }
 
   // ----- 모임 서버 -----
   const LAST = 'anime-group';
@@ -72,17 +146,7 @@ const Store = (() => {
   async function start(onData, onState) {
     if (!window.claude?.use) {
       if (/^https?:$/.test(location.protocol) && await call('/api/ping').then(d => d?.ok, () => false)) return startServer(onData, onState);
-      me = 'me';
-      const push = () => onData([person('me', readLocal())]);
-      addEventListener('storage', push);
-      Store.save = async patch => {
-        const body = readLocal();
-        for (const [k, v] of Object.entries(patch)) body[k] = v && typeof v === 'object' ? { ...obj(body[k]), ...v } : v;
-        localStorage.setItem(KEY, JSON.stringify(body));
-        push();
-      };
-      onState({ shared: false, canWrite: true, note: '기록은 지금 쓰는 브라우저에만 저장됩니다. 친구 기능은 배포한 사이트에서 쓸 수 있습니다.' });
-      return push();
+      return startLocal(onData, onState);
     }
     onState({ shared: true, canWrite: false, note: '기록을 불러오는 중입니다.' });
     [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);

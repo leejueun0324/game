@@ -38,13 +38,13 @@
   <h2>친구와 함께</h2>
   <p id="where"></p>
   <button class="go" id="gate" type="button" hidden></button>
-  <div id="room" class="line" hidden><label for="link">초대 링크 (친구에게 보내세요)<input id="link" readonly></label><div><button id="copy" type="button">링크 복사</button> <button id="leave" type="button">로그아웃</button></div></div>
+  <div id="room" class="line" hidden><label for="link"><span id="linkLabel">초대 링크</span><input id="link" readonly></label><div><button id="copy" type="button">링크 복사</button> <button id="leave" type="button">로그아웃</button></div></div>
   <div id="social">
     <h3>친구가 추천한 애니</h3>
     <div class="list" id="inbox"></div>
     <h3>본 애니 목록</h3>
     <div class="people" id="people"></div>
-    <form id="nick" class="line"><label for="nickName">친구들에게 보일 별명<input id="nickName" maxlength="12" placeholder="비워 두면 계정 이름" autocomplete="off"></label><button id="nickSave">별명 저장</button><p id="nickMsg" role="status"></p></form>
+    <form id="nick" class="line"><label for="nickName">친구들에게 보일 별명<input id="nickName" maxlength="12" placeholder="예: 은지" autocomplete="off"></label><button id="nickSave">별명 저장</button><p id="nickMsg" role="status"></p></form>
     <details id="sentBox"><summary>내가 보낸 추천</summary><div class="list" id="sent"></div></details>
   </div>
 </section>
