@@ -37,6 +37,10 @@ fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:600;padding:0;mar
 .poster{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:6px;overflow:hidden}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .poster svg{display:block;width:100%;height:100%}
+.cut{background-size:400% 400%;background-color:#123;container-type:inline-size}
+.cut i{position:absolute;inset:auto 0 0;padding:34cqw 7cqw 7cqw;background:linear-gradient(#0000,#000c 55%);color:#fff;font:400 13cqw/1.12 "Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;text-wrap:balance}
+.cut .long{font-size:9.5cqw}
+#next{display:block;margin:34px auto 0;min-width:220px}
 .tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:14px;align-items:end;margin:22px 0 14px}
 .tools label{font-weight:600;font-size:15px}
 .tools input[type=search],select,#line{display:block;width:100%;min-height:46px;font-size:16px;font-weight:400;padding:8px 12px;margin-top:4px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}

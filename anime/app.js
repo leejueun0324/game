@@ -5,12 +5,20 @@
   const STAR = 'M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z';
   let reviews = [], state = { canWrite: false, note: '' }, skip = 0, open = null, busy = false, mineKey = '';
 
-  const poster = a => `<span class="poster"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${a.id}" x2="0" y2="1"><stop stop-color="${a.sky[0]}"/><stop offset="1" stop-color="${a.sky[1]}"/></linearGradient></defs><path d="M0 0H300V400H0z" fill="url(#g-${a.id})"/>${a.art}</svg><img src="covers/${a.id}.jpg" alt="" loading="lazy"></span>`;
+  // 묶음 이미지(sheets/)에 있는 표지는 해당 칸만 보여 주고, 표지에 제목이 없는 경우가 많아 제목을 얹습니다.
+  const poster = a => a.sheet !== undefined
+    ? `<span class="poster cut" style="background-image:url(sheets/${a.sheet}.jpg);background-position:${a.cell % 4 * 100 / 3}% ${Math.floor(a.cell / 4) * 100 / 3}%"><i${a.title.length > 16 ? ' class="long"' : ''} aria-hidden="true">${esc(a.title)}</i></span>`
+    : `<span class="poster"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g-${a.id}" x2="0" y2="1"><stop stop-color="${a.sky[0]}"/><stop offset="1" stop-color="${a.sky[1]}"/></linearGradient></defs><path d="M0 0H300V400H0z" fill="url(#g-${a.id})"/>${a.art}</svg><img src="covers/${a.id}.jpg" alt="" loading="lazy"></span>`;
   // 표지 파일이 없으면 이미지를 지워 아래의 그림이 보이게 합니다.
   document.addEventListener('error', e => { if (e.target.matches?.('.poster img')) e.target.remove(); }, true);
   const starRow = s => `<span class="score" role="img" aria-label="5점 만점에 ${s}점">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" width="18" aria-hidden="true"><path d="${STAR}" fill="${i <= s ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5"/></svg>`).join('')}</span>`;
   const mine = id => reviews.find(r => r.mine && r.id === id);
-  const stat = id => { const l = reviews.filter(r => r.id === id); return { n: l.length, avg: l.length ? l.reduce((t, r) => t + r.s, 0) / l.length : 0 }; };
+  let stats = {};
+  const tally = () => {
+    stats = {};
+    for (const r of reviews) { const s = stats[r.id] ||= { n: 0, sum: 0, avg: 0 }; s.n++; s.sum += r.s; s.avg = s.sum / s.n; }
+  };
+  const stat = id => stats[id] || { n: 0, avg: 0 };
   const avgText = id => { const { n, avg } = stat(id); return n ? `평점 ${avg.toFixed(1)} (${n}명)` : '아직 평점 없음'; };
   const when = at => { const m = Math.floor((Date.now() - at) / 6e4); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : new Date(at).toLocaleDateString('ko-KR'); };
 
@@ -48,21 +56,28 @@
   // ----- 전체 작품 -----
   $('genre').insertAdjacentHTML('beforeend', [...new Set(ANIME.flatMap(a => a.genres))].sort((a, b) => a.localeCompare(b, 'ko')).map(g => `<option>${g}</option>`).join(''));
   const squash = s => s.toLowerCase().replace(/\s/g, '');
-  let shown = '';
+  const PAGE = 48;
+  let shown = '', limit = PAGE;
   function drawGrid() {
     const q = squash($('q').value), g = $('genre').value;
     const name = (a, b) => a.title.localeCompare(b.title, 'ko');
-    const order = { score: (a, b) => stat(b.id).avg - stat(a.id).avg || name(a, b), count: (a, b) => stat(b.id).n - stat(a.id).n || name(a, b), new: (a, b) => b.year - a.year || name(a, b), old: (a, b) => a.year - b.year || name(a, b), name }[$('sort').value];
-    const list = ANIME.filter(a => squash(a.title + a.studio + a.genres.join()).includes(q) && (!g || a.genres.includes(g)) && !($('unseen').checked && mine(a.id))).sort(order);
-    const key = list.map(a => a.id).join();
-    $('count').textContent = list.length ? `${list.length}편` : '찾는 작품이 없습니다. 검색어나 장르를 바꿔 보세요.';
+    const order = { score: (a, b) => stat(b.id).avg - stat(a.id).avg, count: (a, b) => stat(b.id).n - stat(a.id).n, new: (a, b) => b.year - a.year || name(a, b), old: (a, b) => a.year - b.year || name(a, b), name }[$('sort').value];
+    const all = ANIME.filter(a => squash(a.title + a.studio + a.genres.join() + (a.alt || '')).includes(q) && (!g || a.genres.includes(g)) && !($('unseen').checked && mine(a.id))).sort(order);
+    const list = all.slice(0, limit), key = list.map(a => a.id).join();
+    $('next').hidden = all.length <= limit;
+    $('count').textContent = all.length ? `${all.length}편` : '찾는 작품이 없습니다. 검색어나 장르를 바꿔 보세요.';
     if (key !== shown) {
       shown = key;
       $('grid').innerHTML = list.map(a => `<a class="card" href="#${a.id}">${poster(a)}<b>${esc(a.title)}</b><small>${a.year} · ${esc(a.genres.join(', '))}</small><span class="avg" data-id="${a.id}"></span></a>`).join('');
     }
     for (const e of $('grid').querySelectorAll('.avg')) { e.textContent = avgText(e.dataset.id); e.classList.toggle('no', !stat(e.dataset.id).n); }
   }
-  for (const id of ['q', 'genre', 'sort', 'unseen']) $(id).addEventListener('input', drawGrid);
+  for (const id of ['q', 'genre', 'sort', 'unseen']) $(id).addEventListener('input', () => { limit = PAGE; drawGrid(); });
+  $('next').addEventListener('click', () => {
+    const from = limit;
+    limit += PAGE; drawGrid();
+    $('grid').children[from]?.focus({ preventScroll: true });
+  });
 
   // ----- 한줄평 목록 -----
   let turn = 0;
@@ -147,7 +162,7 @@
   // ----- 시작 -----
   drawPicks(); drawGrid(); drawFeed();
   Store.start(list => {
-    reviews = list;
+    reviews = list; tally();
     const key = JSON.stringify(list.filter(r => r.mine).map(r => [r.id, r.s]));
     if (key !== mineKey) { mineKey = key; drawPicks(); }
     drawGrid(); drawFeed(); drawDetail();
@@ -155,11 +170,11 @@
 
   // 새 버전이 게시되어 페이지가 다시 열려도 쓰던 내용을 되살립니다.
   const hot = window.claude?.hot;
-  hot?.snapshot?.(() => ({ open, touched, s: picked(), t: $('line').value, on: [...document.querySelectorAll('#pick :checked')].map(e => e.id), q: $('q').value, genre: $('genre').value, sort: $('sort').value, unseen: $('unseen').checked }));
+  hot?.snapshot?.(() => ({ open, touched, s: picked(), t: $('line').value, on: [...document.querySelectorAll('#pick :checked')].map(e => e.id), q: $('q').value, genre: $('genre').value, sort: $('sort').value, limit, unseen: $('unseen').checked }));
   const boot = d => {
     if (d?.on) {
       for (const e of document.querySelectorAll('#pick input')) e.checked = d.on.includes(e.id);
-      $('q').value = d.q; $('genre').value = d.genre; $('sort').value = d.sort; $('unseen').checked = d.unseen;
+      limit = d.limit || PAGE; $('q').value = d.q; $('genre').value = d.genre; $('sort').value = d.sort; $('unseen').checked = d.unseen;
       drawPicks(); drawGrid();
     }
     route();

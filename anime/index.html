@@ -44,6 +44,7 @@
   </div>
   <p id="count" role="status"></p>
   <div class="grid" id="grid"></div>
+  <button id="next" type="button">더 보기</button>
 </section>
 <section class="band pale" id="feed">
   <h2>방금 올라온 한줄평</h2>
@@ -51,7 +52,7 @@
   <div id="feedList"></div>
 </section>
 </main>
-<footer class="band"><p><strong>오늘의 애니</strong></p><p>표지 이미지의 저작권은 각 작품의 권리자에게 있습니다. 표지 출처: <a class="in" href="https://www.themoviedb.org">TMDB</a>. 화수는 표시된 시즌 기준입니다.</p><a href="#top">맨 위로</a></footer>
+<footer class="band"><p><strong>오늘의 애니</strong></p><p>표지 이미지의 저작권은 각 작품의 권리자에게 있습니다. 표지 출처: <a class="in" href="https://www.themoviedb.org">TMDB</a>, <a class="in" href="https://anilist.co">AniList</a>. 화수는 표시된 시즌 기준입니다.</p><a href="#top">맨 위로</a></footer>
 
 <dialog id="detail" aria-labelledby="dTitle">
   <button id="close" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
@@ -67,6 +68,7 @@
   <div id="dList"></div>
 </dialog>
 <script src="data.js"></script>
+<script src="more.js"></script>
 <script src="store.js"></script>
 <script src="app.js"></script>
 </body>
